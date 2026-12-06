@@ -78,112 +78,38 @@ update_resource_assembly = {
 	}
 }
 update_state_mechanics = {
-	
+
 	clear_variable = num_air_assembly
 	clear_variable = num_tank_assembly
 	clear_variable = num_air_assembly_damaged
 	clear_variable = num_tank_assembly_damaged
 
-	
-	if = {
-		limit = {
-			has_damaged_buildings = yes
-		}
-		
-		every_controlled_state = {
-		
-			if = {
-				limit = {
-					check_variable = { modifier@local_factories = 0 }
-				}
-			
-		
-				## assemblies
-				
-				add_to_variable = { PREV.num_air_assembly = building_level@air_assembly }
-				add_to_variable = { PREV.num_tank_assembly = building_level@tank_assembly }
-				add_to_variable = { PREV.num_air_assembly_damaged = damaged_building_level@air_assembly }
-				add_to_variable = { PREV.num_tank_assembly_damaged = damaged_building_level@tank_assembly }
-			
-				
-				
-			
-				
-			}
-			else = {
-			
-				set_temp_variable = { local = modifier@local_factories }
-				add_to_temp_variable = { local = 1 }
-				if = { limit = { NOT = { is_core_of = ROOT } } clamp_temp_variable = { var = local min = 1 } }
-					
-			
-				
-				## assemblies
-				
-				set_temp_variable = { t = building_level@air_assembly }
-				multiply_temp_variable = { t = local }
-				add_to_variable = { PREV.num_air_assembly = t }
-				
-				set_temp_variable = { t = building_level@tank_assembly }
-				multiply_temp_variable = { t = local }
-				add_to_variable = { PREV.num_tank_assembly = t }
+	every_controlled_state = {
+		set_temp_variable = { local = modifier@local_factories }
+		add_to_temp_variable = { local = 1 }
+		if = { limit = { NOT = { is_core_of = ROOT } } clamp_temp_variable = { var = local min = 1 } }
 
-				set_temp_variable = { t = damaged_building_level@air_assembly }
-				multiply_temp_variable = { t = local }
-				add_to_variable = { PREV.num_air_assembly_damaged = t }
-				
-				set_temp_variable = { t = damaged_building_level@tank_assembly }
-				multiply_temp_variable = { t = local }
-				add_to_variable = { PREV.num_tank_assembly_damaged = t }
-				
+		## assemblies
 
-			}
-			
-		}
+		set_temp_variable = { air_lv = building_level@air_assembly }
+		set_temp_variable = { air_hit = assembly_hit_air }
+		add_to_temp_variable = { air_hit = damaged_building_level@air_assembly }
+		if = { limit = { check_variable = { air_hit > air_lv } } set_temp_variable = { air_hit = air_lv } }
+		multiply_temp_variable = { air_lv = local }
+		multiply_temp_variable = { air_hit = local }
+		add_to_variable = { PREV.num_air_assembly = air_lv }
+		add_to_variable = { PREV.num_air_assembly_damaged = air_hit }
+
+		set_temp_variable = { tank_lv = building_level@tank_assembly }
+		set_temp_variable = { tank_hit = assembly_hit_tank }
+		add_to_temp_variable = { tank_hit = damaged_building_level@tank_assembly }
+		if = { limit = { check_variable = { tank_hit > tank_lv } } set_temp_variable = { tank_hit = tank_lv } }
+		multiply_temp_variable = { tank_lv = local }
+		multiply_temp_variable = { tank_hit = local }
+		add_to_variable = { PREV.num_tank_assembly = tank_lv }
+		add_to_variable = { PREV.num_tank_assembly_damaged = tank_hit }
 	}
-	else = {
-		every_controlled_state = {
-		
-			if = {
-				limit = {
-					check_variable = { modifier@local_factories = 0 }
-				}
-				
-			
-		
-				## assemblies
-				
-				add_to_variable = { PREV.num_air_assembly = building_level@air_assembly }
-				add_to_variable = { PREV.num_tank_assembly = building_level@tank_assembly }
-			
-				
-				
-				
 
-			}
-			else = {	
-				set_temp_variable = { local = modifier@local_factories }
-				add_to_temp_variable = { local = 1 }
-				if = { limit = { NOT = { is_core_of = ROOT } } clamp_temp_variable = { var = local min = 1 } }
-					
-			
-				## assemblies
-				
-				set_temp_variable = { t = building_level@air_assembly }
-				multiply_temp_variable = { t = local }
-				add_to_variable = { PREV.num_air_assembly = t }
-				
-				set_temp_variable = { t = building_level@tank_assembly }
-				multiply_temp_variable = { t = local }
-				add_to_variable = { PREV.num_tank_assembly = t }
-				
-			
-			}
-			
-		
-		}
-	}
-	
 	if = {
 		limit = {
 			is_ai = no
@@ -191,8 +117,40 @@ update_state_mechanics = {
 		update_resource_assembly = yes
 	}
 
-	
+
 	if = { limit = { check_variable = { num_tank_assembly = 0 } } clear_variable = num_tank_assembly }
 	if = { limit = { check_variable = { num_air_assembly = 0 } } clear_variable = num_air_assembly }
 }
-	
+
+heal_assembly_raid_damage = {
+	every_controlled_state = {
+		limit = {
+			OR = {
+				check_variable = { assembly_hit_air > 0 }
+				check_variable = { assembly_hit_tank > 0 }
+			}
+		}
+		if = {
+			limit = { check_variable = { assembly_hit_air > 0 } }
+			subtract_from_variable = { assembly_hit_air = assembly_hit_air_step }
+			if = {
+				limit = { check_variable = { assembly_hit_air < 0.01 } }
+				clear_variable = assembly_hit_air
+				clear_variable = assembly_hit_air_step
+				clr_state_flag = air_assembly_damage_active
+				remove_dynamic_modifier = { modifier = air_assembly_raided }
+			}
+		}
+		if = {
+			limit = { check_variable = { assembly_hit_tank > 0 } }
+			subtract_from_variable = { assembly_hit_tank = assembly_hit_tank_step }
+			if = {
+				limit = { check_variable = { assembly_hit_tank < 0.01 } }
+				clear_variable = assembly_hit_tank
+				clear_variable = assembly_hit_tank_step
+				clr_state_flag = tank_assembly_damage_active
+				remove_dynamic_modifier = { modifier = tank_assembly_raided }
+			}
+		}
+	}
+}
