@@ -232,6 +232,36 @@ focus_tree = {
 			army_experience = USA_defund_new_deal_agencies_xp_temp_var
 			add_political_power = USA_defund_new_deal_agencies_temp_var
 			add_manpower = USA_defund_new_deal_agencies_mp_temp_var
+			custom_effect_tooltip = USA_spacer_tooltip_tt
+			# Sound Money: the less New Deal relief was spent, the further the economy keeps growing
+			set_temp_variable = { USA_sound_money_gap = 50 }
+			subtract_from_temp_variable = { USA_sound_money_gap = USA_new_deal_help }
+			clamp_temp_variable = { var = USA_sound_money_gap min = 0 max = 50 }
+			custom_effect_tooltip = USA_sound_money_tt
+			hidden_effect = {
+				# caps: factory +0.7% / dockyard +0.4% / max efficiency +0.3% per point
+				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
+				multiply_temp_variable = { USA_sm_tmp = 0.007 }
+				add_to_variable = { USA_factory_output_cap = USA_sm_tmp }
+				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
+				multiply_temp_variable = { USA_sm_tmp = 0.004 }
+				add_to_variable = { USA_dockyard_output_cap = USA_sm_tmp }
+				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
+				multiply_temp_variable = { USA_sm_tmp = 0.003 }
+				add_to_variable = { USA_max_efficiency_cap = USA_sm_tmp }
+				# growth: factory +0.012% / dockyard +0.01% / max efficiency +0.004% a month per point (whole-number math: variables keep 3 decimals)
+				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
+				multiply_temp_variable = { USA_sm_tmp = 12 }
+				divide_temp_variable = { USA_sm_tmp = 100000 }
+				add_to_variable = { USA_monthly_factory_output_gain = USA_sm_tmp }
+				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
+				divide_temp_variable = { USA_sm_tmp = 10000 }
+				add_to_variable = { USA_monthly_dockyard_output_gain = USA_sm_tmp }
+				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
+				multiply_temp_variable = { USA_sm_tmp = 4 }
+				divide_temp_variable = { USA_sm_tmp = 100000 }
+				add_to_variable = { USA_monthly_production_efficiency_cap_gain = USA_sm_tmp }
+			}
 		}
 	}	
 
@@ -288,7 +318,7 @@ focus_tree = {
 		icon = GFX_USA_black_golds_wellspring
 		x = 0
 		y = 1
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_keep_expanding_public_works
 		prerequisite = {
 			focus = USA_keep_expanding_public_works
@@ -345,7 +375,7 @@ focus_tree = {
 		icon = GFX_USA_the_cradle
 		x = 2
 		y = 1
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_keep_expanding_public_works
 		prerequisite = {
 			focus = USA_keep_expanding_public_works
@@ -401,7 +431,7 @@ focus_tree = {
 		icon = GFX_USA_dixie_land
 		x = 1
 		y = 2
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_keep_expanding_public_works
 		prerequisite = {
 			focus = USA_keep_expanding_public_works
@@ -458,7 +488,7 @@ focus_tree = {
 		icon = GFX_USA_the_heartland
 		x = -1
 		y = 2
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_keep_expanding_public_works
 		prerequisite = {
 			focus = USA_keep_expanding_public_works
@@ -517,7 +547,7 @@ focus_tree = {
 		icon = GFX_USA_manifest_destiny
 		x = -2
 		y = 1
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_keep_expanding_public_works
 		prerequisite = {
 			focus = USA_keep_expanding_public_works
@@ -639,7 +669,7 @@ focus_tree = {
 		icon = GFX_USA_combat_dust_bowl_crisis
 		x = -2
 		y = 1
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_continue_the_new_deal
 		prerequisite = {
 			focus = USA_continue_the_new_deal
@@ -679,7 +709,7 @@ focus_tree = {
 		icon = GFX_USA_deploy_federal_power
 		x = -1
 		y = 1
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_combat_the_dust_bowl_crisis
 		mutually_exclusive = { focus = USA_reprioritize_federal_resources }
 		prerequisite = {
@@ -713,7 +743,7 @@ focus_tree = {
 		icon = GFX_USA_reprioritize_federal_resources
 		x = 1
 		y = 1
-		cost = 5
+		cost = 4.3
 		relative_position_id = USA_combat_the_dust_bowl_crisis
 		mutually_exclusive = { focus = USA_deploy_federal_power }
 		prerequisite = {
@@ -736,9 +766,7 @@ focus_tree = {
 		available_if_capitulated = no
 
 		completion_reward = {
-			custom_effect_tooltip = USA_increase_crisis_level_by_15_tt
-			add_to_variable = { USA_crisis_level = 15 }
-			USA_update_ui_effect = yes
+			custom_effect_tooltip = USA_dust_bowl_relief_free_tt
 			custom_effect_tooltip = USA_modify_new_deal_tt
 			add_to_variable = {
 				USA_consumer_goods_factor_var = -0.03
@@ -984,11 +1012,14 @@ focus_tree = {
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_labor_management_economy_tt
 
-			add_to_variable = { USA_monthly_factory_output_gain = 0.0020 }
-			add_to_variable = { USA_monthly_dockyard_output_gain = 0.0020 }
-			add_to_variable = { USA_monthly_production_efficiency_cap_gain = 0.001 }
-			add_to_variable = { USA_monthly_economy_resource_gain = 0.0005 }
-			add_to_variable = { USA_monthly_economy_consumer_goods_gain = -0.00075 }
+			# instant, compromise: half of Little Steel / Money Talks
+			add_to_variable = { USA_industrial_capacity_factory_var2 = 0.11 }
+			add_to_variable = { USA_industrial_capacity_dockyard_var2 = 0.09 }
+			clamp_variable = { var = USA_industrial_capacity_dockyard_var2 max = USA_dockyard_output_cap }
+			add_to_variable = { USA_production_factory_max_efficiency_factor_var2 = 0.04 }
+			# instant, half of Money Talks
+			add_to_variable = { USA_local_resources_factor_var2 = 0.03 }
+			add_to_variable = { USA_consumer_goods_factor_var2 = -0.03 }
 
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			378 = {
@@ -1070,9 +1101,12 @@ focus_tree = {
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_little_steel_modify_tt
 			custom_effect_tooltip = USA_little_steel_factory_monthly_tt
-			add_to_variable = { USA_monthly_factory_output_gain = 0.0035 }
-			add_to_variable = { USA_monthly_dockyard_output_gain = 0.0035 }
-			add_to_variable = { USA_monthly_production_efficiency_base_gain = 0.0015 }
+			# instant, 2/5 of each cap
+			add_to_variable = { USA_industrial_capacity_factory_var2 = 0.22 }
+			add_to_variable = { USA_industrial_capacity_dockyard_var2 = 0.18 }
+			clamp_variable = { var = USA_industrial_capacity_dockyard_var2 max = USA_dockyard_output_cap }
+			add_to_variable = { USA_production_efficiency_base_var2 = 0.05 }
+			add_to_variable = { USA_stability_factor_var2 = 0.10 }
 
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			378 = {
@@ -1143,10 +1177,12 @@ focus_tree = {
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_little_steel_modify_tt
 			custom_effect_tooltip = USA_money_talks_monthly_consumer_goods_tt
-			add_to_variable = { USA_monthly_economy_resource_gain = 0.0015 }
-			add_to_variable = { USA_monthly_economy_consumer_goods_gain = -0.0015 }
-			add_to_variable = { USA_monthly_production_efficiency_base_gain = -0.0010 }
-			add_to_variable = { USA_monthly_production_efficiency_cap_gain = 0.00125 }	
+			# instant, 2/5 of each cap (resource gain +15%, consumer goods -15%)
+			add_to_variable = { USA_local_resources_factor_var2 = 0.06 }
+			add_to_variable = { USA_consumer_goods_factor_var2 = -0.06 }
+			add_to_variable = { USA_production_efficiency_base_var2 = -0.03 }
+			# instant, 2/5 of the cap
+			add_to_variable = { USA_production_factory_max_efficiency_factor_var2 = 0.08 }	
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_mt_building_slots_tt
 			set_country_flag = USA_money_talks_building_slots_flag
@@ -1455,7 +1491,7 @@ focus_tree = {
 		icon = GFX_USA_court_stacking_plan
 		x = 5
 		y = 1
-		cost = 5
+		cost = 4.3
 		available = { 
 			always = yes 
 		
@@ -1486,7 +1522,7 @@ focus_tree = {
 		relative_position_id = USA_court_packing_plan
 		x = -1
 		y = 1
-		cost = 5
+		cost = 4.3
 		completion_reward = {
 			custom_effect_tooltip = USA_modify_new_deal_tt
 			add_to_variable = {
@@ -1510,7 +1546,7 @@ focus_tree = {
 		relative_position_id = USA_court_packing_plan
 		x = 1
 		y = 1
-		cost = 5
+		cost = 4.3
 		completion_reward = {
 			add_days_mission_timeout = {
 				mission = USA_federal_housing_act_mission
@@ -1537,7 +1573,7 @@ focus_tree = {
 		relative_position_id = USA_the_switch_in_time
 		x = 0
 		y = 1
-		cost = 5
+		cost = 4.3
 		completion_reward = {
 			add_power_balance_value = {
 				id = USA_power_balance
@@ -1556,7 +1592,7 @@ focus_tree = {
 		relative_position_id = USA_expand_the_supreme_court
 		x = 0
 		y = 1
-		cost = 5
+		cost = 4.3
 		completion_reward = {
 			custom_effect_tooltip = USA_modify_new_deal_tt
 			add_to_variable = {
@@ -2257,12 +2293,12 @@ focus_tree = {
 			custom_effect_tooltip = USA_modify_main_spirit_tt
 			add_to_variable = {
 				var = USA_production_speed_arms_factory_factor_var2
-				value = 0.1
+				value = 0.25
 				tooltip = arms_factory_build_speed_factor_tooltip
 			}
 			add_to_variable = {
 				var = USA_production_speed_dockyard_factor_var2
-				value = 0.1
+				value = 0.25
 				tooltip = dockyard_build_speed_factor_tooltip
 			}
 			random_core_state = {
@@ -2582,7 +2618,7 @@ focus_tree = {
 		x = 1
 		y = 1
 		icon = GFX_USA_superweapons
-		cost = 5
+		cost = 4.3
 
 		prerequisite = {
 			 focus = USA_the_ultimate_bomber 
@@ -2653,7 +2689,7 @@ focus_tree = {
 		x = -1
 		y = 1
 		icon = GFX_USA_superb_weapons
-		cost = 5
+		cost = 4.3
 		prerequisite = { 
 			focus = USA_guided_weapon_development 
 			focus = USA_manhattan_project
@@ -4233,8 +4269,12 @@ focus_tree = {
 		}
 		
 		completion_reward = {
-			custom_effect_tooltip = "WIP"
 			add_ideas = USA_ultimate_sub
+			custom_effect_tooltip = USA_command_post_modification_intro
+			add_to_variable = { var = USA_spotting_chance_var value = 0.05 tooltip = spotting_chance_tt }
+			add_to_variable = { var = USA_sortie_efficiency_var value = 0.025 tooltip = sortie_eff_tt }
+			add_to_variable = { var = USA_naval_strike_attack_factor_var value = 0.025 tooltip = nav_strike_tt }
+			add_to_variable = { var = USA_naval_strike_targetting_factor_var value = 0.025 tooltip = nav_targetting_tt }
 			
 		}
 	}
@@ -7078,11 +7118,7 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = USA_modify_new_deal_tt
 			add_to_variable = {
-				USA_consumer_goods_factor_var = 0.02
-				tooltip = consumer_goods_tooltip
-			}
-			add_to_variable = {
-				USA_political_power_gain_var = -0.1
+				USA_political_power_gain_var = -0.15
 				tooltip = political_power_gain_daily_tooltip
 			}
 			add_to_variable = {
@@ -7134,12 +7170,8 @@ focus_tree = {
 		
 		completion_reward = {
 			custom_effect_tooltip = USA_modify_new_deal_tt
-			#add_to_variable = {
-			#	USA_consumer_goods_factor_var = 0.02
-			#	tooltip = consumer_goods_tooltip
-			#}
 			add_to_variable = {
-				USA_political_power_gain_var = -0.1
+				USA_political_power_gain_var = -0.15
 				tooltip = political_power_gain_daily_tooltip
 			}
 			custom_effect_tooltip = generic_skip_one_line_tt
@@ -7333,6 +7365,7 @@ focus_tree = {
 		
 		completion_reward = {
 			navy_experience = 50
+			set_technology = { basic_fire_control_system = 1 improved_fire_control_system = 1 }
 			add_tech_bonus = {
 				name = USA_computing_bonus
 				bonus = 0.75
@@ -7341,7 +7374,6 @@ focus_tree = {
 				technology = computing_machine
 				technology = improved_computing_machine
 				technology = advanced_computing_machine
-				technology = improved_fire_control_system
 				technology = advanced_fire_control_system
 			}
 			
@@ -7553,17 +7585,17 @@ focus_tree = {
 
 		available = {
 			has_war_with = JAP
-			has_tech = improved_ship_hull_carrier
+			has_tech = advanced_ship_hull_carrier
+			has_navy_size = { size < 4 type = carrier }
 		}	
 
 		bypass = {
 		}
 		
 		completion_reward = {
-			custom_effect_tooltip = "WIP"
 			create_equipment_variant = {
-				name = "Essex Class Mk1"
-				type = ship_hull_carrier_2
+				name = "Midway Class"
+				type = ship_hull_carrier_3
 				name_group = USA_CV_HISTORICAL
 				parent_version = 0
 				modules = {
@@ -7575,13 +7607,14 @@ focus_tree = {
 					fixed_ship_secondaries_slot = ship_secondaries_2
 					front_1_custom_slot = ship_deck_space
 					mid_1_custom_slot = ship_deck_space
+					mid_2_custom_slot = ship_deck_space
 				}
 	     	}
 			add_equipment_production = {
 				equipment = {
-					type = ship_hull_carrier_2
+					type = ship_hull_carrier_3
 					creator = "USA" 
-					version_name = "Essex Class Mk1"
+					version_name = "Midway Class"
 				}
 				requested_factories = 10
 				#name = "USS South Dakota"
@@ -7590,9 +7623,9 @@ focus_tree = {
 			}
 			add_equipment_production = {
 				equipment = {
-					type = ship_hull_carrier_2
+					type = ship_hull_carrier_3
 					creator = "USA" 
-					version_name = "Essex Class Mk1"
+					version_name = "Midway Class"
 				}
 				requested_factories = 10
 				#name = "USS South Dakota"
@@ -7601,9 +7634,9 @@ focus_tree = {
 			}
 			add_equipment_production = {
 				equipment = {
-					type = ship_hull_carrier_2
+					type = ship_hull_carrier_3
 					creator = "USA" 
-					version_name = "Essex Class Mk1"
+					version_name = "Midway Class"
 				}
 				requested_factories = 10
 				#name = "USS South Dakota"
@@ -7612,9 +7645,9 @@ focus_tree = {
 			}
 			add_equipment_production = {
 				equipment = {
-					type = ship_hull_carrier_2
+					type = ship_hull_carrier_3
 					creator = "USA" 
-					version_name = "Essex Class Mk1"
+					version_name = "Midway Class"
 				}
 				requested_factories = 10
 				#name = "USS South Dakota"

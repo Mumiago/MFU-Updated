@@ -36,9 +36,10 @@ HUN_skoda = {
 		original_tag = HUN
 	}
 	available = {
-		
-		HUN = {
-			has_completed_focus = HUN_skoda_designs
+		# skoda bloc: only unlocked by taking a Skoda bloc focus yourself
+		custom_trigger_tooltip = {
+			tooltip = SKODA_bloc_tt_in_bloc
+			HUN = { has_country_flag = SKODA_bloc_mio_unlocked }
 		}
 	}
 	trait = {
@@ -47,6 +48,15 @@ HUN_skoda = {
 		icon = GFX_generic_mio_trait_icon_reliability
 			position = { x=1 y=0 }
 		available = {
+			# skoda bloc: followers take Slovakia's picks instead of choosing
+			if = {
+				limit = { FROM = { SKODA_bloc_follows_slo = yes } }
+				custom_trigger_tooltip = {
+					tooltip = SKODA_bloc_tt_slo_leads
+					always = no
+				}
+			}
+
 			GER = {
 				has_completed_focus = GER_expand_the_reichswerke
 			}
@@ -56,6 +66,14 @@ HUN_skoda = {
 		}
 		equipment_bonus = {
 			reliability = 0.05
+		}
+		on_complete = {
+			# skoda bloc
+			hidden_effect = {
+				FROM = {
+					set_country_flag = skoda_got_czech
+				}
+			}
 		}
 	}	
 }
