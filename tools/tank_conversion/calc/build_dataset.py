@@ -41,6 +41,8 @@ def num_pairs(block):
 modules = {}
 for fn in ('00_tank_modules.txt', 'zzz_oak_alkett_modules.txt', 'zzz_oak_vickers_modules.txt'):
     path = os.path.join(EQ, 'modules', fn)
+    if not os.path.exists(path):
+        continue
     for k, _, v in pdx.parse_file(path):
         if k != 'equipment_modules':
             continue
