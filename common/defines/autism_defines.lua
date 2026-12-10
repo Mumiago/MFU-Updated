@@ -117,3 +117,12 @@ NDefines.NNavy.AIR_MISSION_SPOTTING_FACTORS = { 0.50, 0, 0.25, 0, 0.50, 0, 0, 0.
 NDefines.NNavy.TASK_FORCE_ROLE_TO_INSIGNIA = { 6, 15, 22, 26, 16, 17, 29, 1, 5 } -- last = dominance patrol force
 NDefines.NNavy.MIN_REPAIR_FOR_JOINING_COMBATS = { 0.0, 0.6, 0.8, 0.95, 0.0 } -- last = on order
 NDefines.NCountry.FEMALE_UNIT_LEADER_BASE_CHANCE = { 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 } -- country, army, navy, air, operatives, scientists
+
+--- New NAI defines added in HOI4 1.20.2 (vanilla values)
+NDefines.NAI.DIVISION_TEMPLATE_DIRECT_MATCH = true -- AI builds the scripted target template in one step (false = one subunit at a time, old system)
+NDefines.NAI.DIVISION_TEMPLATE_XP_COST_FACTOR = 0.5 -- multiplier on army XP cost of division template changes for AI countries
+NDefines.NAI.MAX_AIR_WINGS_RELEASED_PER_UPDATE = 1 -- max wings per mission a region frees up per air AI update when it holds more planes than allowed
+NDefines.NAI.AIR_WING_UNDERSTRENGTH_RATIO_FOR_REQUESTS = 0.7 -- an air wing with fewer planes than this share of its size covers only half its size of a region's mission request
+NDefines.NAI.FUEL_CONSUMPTION_MULT_REGULAR_FUEL_MODE_HIGH = 1.5 -- regular fuel mode ratio at or above FUEL_RATIO_FOR_REGULAR_FUEL_MODE_MULT_HIGH, lerped in between
+NDefines.NAI.FUEL_RATIO_FOR_REGULAR_FUEL_MODE_MULT = 0.4 -- fuel ratio (fuel / wanted max fuel) where the regular mode ratio starts rising
+NDefines.NAI.FUEL_RATIO_FOR_REGULAR_FUEL_MODE_MULT_HIGH = 0.8 -- fuel ratio where the regular mode ratio reaches FUEL_CONSUMPTION_MULT_REGULAR_FUEL_MODE_HIGH
