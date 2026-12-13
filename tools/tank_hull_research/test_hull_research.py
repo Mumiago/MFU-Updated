@@ -260,7 +260,7 @@ class HullResearchTests(unittest.TestCase):
             self.skipTest("common/technologies not found at " + str(tech_dir))
         plan = hr.make_plan(
             tech_dir, hr.original_years(functools.partial(hr.git_show, root), HULL_FILES),
-            year_offset=1, light_year_offset=0, late_from=1944, keep_years=(("amphibious", 1938),),
+            year_offset=1, light_year_offset=0, late_from=1944, keep_years=(("amphibious", 1938), ("medium", 1938)),
             hull_cost_target="2", light_cost_target="1.5", guns=hr.gun_costs("0.8", "1.5"),
         )
         costs = {

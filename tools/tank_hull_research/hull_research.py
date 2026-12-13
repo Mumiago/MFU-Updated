@@ -46,6 +46,7 @@ GUNS = {
     "super_heavy_gun": ("1.2", "2"),
     "heavy_gun2": ("1.3", "2"), "very_heavy_gun2": ("1.3", "2"),
 }
+SHOWN_YEARS = {("NSB_SLO_armor.txt", "slo_1939_medium_tank_chassis"): 1938}
 TMP_SUFFIX = ".hrtmp"
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -379,7 +380,7 @@ def make_plan(
         offset = year_offset if light_year_offset is None or not is_light(hull.name) else light_year_offset
         base = original
         if late_from is not None:
-            base = name_year(hull.name) or original
+            base = SHOWN_YEARS.get((hull.file, hull.name)) or name_year(hull.name) or original
             if abs(base - original) > 1:
                 raise UnexpectedYearDelta(f"{where}: the year in its name, {base}, is more than one from the pre-shift {original}")
             if base >= late_from:
