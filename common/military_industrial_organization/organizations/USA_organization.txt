@@ -13,7 +13,7 @@ USA_td_board = {
 	allowed = {	
 		original_tag = USA
 	}
-	equipment_type = { mio_cat_eq_all_tank_destroyers }
+	equipment_type = { armor }
 	research_categories = { armor tank_upgrade}
 
 
@@ -113,6 +113,10 @@ USA_td_board = {
         mutually_exclusive ={generic_mio_trait_fire_extinguishers }
 		all_parents = { generic_mio_trait_sloping_armor }
 	
+		limit_to_equipment_type = { 
+			mio_cat_eq_all_tank_destroyers
+		}
+
 		equipment_bonus = {
 			maximum_speed = -0.15
 			hard_attack = 0.07
@@ -131,6 +135,11 @@ USA_td_board = {
 		any_parent = { generic_mio_trait_fire_extinguishers max_boom }
 		position = { x=0 y=2 }
 	    relative_position_id = generic_mio_trait_sloping_armor	
+
+		limit_to_equipment_type = { 
+			mio_cat_eq_all_tank_destroyers
+		}
+		
 		equipment_bonus = {
 			build_cost_ic = 0.05
 			armor_value = 0.4
@@ -150,6 +159,10 @@ USA_td_board = {
 
 		all_parents = { gurantee_mobility }
 		
+		limit_to_equipment_type = { 
+			mio_cat_eq_all_tank_destroyers
+		}
+
 		available = {
 			FROM = {
 				has_full_control_of_state = 393 #Detroid
@@ -616,7 +629,36 @@ USA_Chrysler_Corporation = {
 			soft_attack = 0.05
 			hard_attack = 0.05
 		}
-
+		on_complete = {
+			custom_effect_tooltip = USA_dcompleted13
+			hidden_effect = {
+				USA = {
+					mio:USA_army_ordnance_department_organization = {
+						complete_mio_trait = ample_capacity_ordnance
+					}
+					mio:USA_Fisher_armaments = {
+						complete_mio_trait = ample_capacity_fisher
+					}
+					mio:USA_td_board = {
+						complete_mio_trait = ample_capacity_td
+					}	
+				}
+				CAN = {
+					mio:CAN_army_ordnance_department_organization = {
+						complete_mio_trait = ample_capacity_ordnance
+					}
+					mio:CAN_Fisher_armaments = {
+						complete_mio_trait = ample_capacity_fisher
+					}
+					mio:CAN_td_board = {
+						complete_mio_trait = ample_capacity_td
+					}
+				}	
+			}
+			
+				
+		}
+		
 	}
 
 	
@@ -624,7 +666,7 @@ USA_Chrysler_Corporation = {
 
 	trait = {
 		token = Q1
-		name = "Sherman Improvements"
+		name = "Sherman Collective Improvements"
 		icon = GFX_generic_mio_department_icon_tank_medium_tank_quality
 	
 		relative_position_id = W2
@@ -645,6 +687,16 @@ USA_Chrysler_Corporation = {
 			
 			soft_attack = 0.05
 			hard_attack = 0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = USA_dcompleted12
+			hidden_effect = {
+				USA = {
+					mio:USA_army_ordnance_department_organization = {
+						complete_mio_trait = help_from_crystler
+					}
+				}
+			}
 		}
 	
 	}
@@ -678,6 +730,7 @@ USA_Chrysler_Corporation = {
 				soft_attack = 0.05
 				hard_attack = 0.05
 			}
+		
 			
 	}
 }
@@ -735,9 +788,8 @@ USA_army_ordnance_department_organization = {
 		available = {
 			USA = {
 				has_completed_focus = USA_quantity_and_quality
-				
-				}
 			}
+		}
 
 		equipment_bonus = {
 			reliability = 0.1
@@ -767,7 +819,6 @@ USA_army_ordnance_department_organization = {
 		}
 
 		available = {
-			
 			FROM = {has_completed_focus = USA_adapt_and_overcome}
 		}
 	
@@ -781,7 +832,8 @@ USA_army_ordnance_department_organization = {
 		}
 
 		equipment_bonus = {
-
+			soft_attack =  -0.05
+			breakthrough = -0.05
 			build_cost_ic = -0.1
 		}
 	
@@ -791,20 +843,22 @@ USA_army_ordnance_department_organization = {
 	trait = {
 		token = smallcast
 		name = "Stable Quality Production"
-		icon = GFX_generic_mio_department_icon_facilities
+		icon = GFX_generic_mio_department_icon_tank_medium_tank_production
 
-		position = { x= 0 y = 2 }
+		position = { x= 2 y = 2 }
 		relative_position_id = hull
 
 		available = {
 			USA = {
 				has_completed_focus = USA_quantity_and_quality
 				
-				}
+			}
 		}
 		
 		any_parent = {
 			hull
+			heavy_cannon
+			diditinator
 		}
 
 		limit_to_equipment_type = { 
@@ -837,6 +891,9 @@ USA_army_ordnance_department_organization = {
 			FROM = {
 				has_full_control_of_state = 393 #Detroid
 			}
+			USA = {
+				has_tech = usa_1942_medium_tank_chassis
+			}
 			
 		}
 
@@ -863,7 +920,7 @@ trait = {
 
 		
 		equipment_bonus = {
-			soft_attack = 0.03
+			soft_attack = 0.05
 			build_cost_ic = 0.01
 		}
 	}
@@ -919,13 +976,6 @@ add_trait = {
 
 			}
 		}
-		on_complete = {
-				custom_effect_tooltip = USA_dcompleted7
-				USA = {set_country_flag = USA_diditinator_completed}
-				
-			}
-		
-	
 
 		equipment_bonus = {
 			soft_attack = 0.04
@@ -955,14 +1005,9 @@ add_trait = {
 			
 			FROM = {
 					has_full_control_of_state = 393 #Detroid
-	
 				}
 			}
-			on_complete = {
-				custom_effect_tooltip = USA_dcompleted6
-				USA = {set_country_flag = USA_pegging_completed}
-				
-			}
+
 	
 			equipment_bonus = {
 				armor_value = 0.25
@@ -993,11 +1038,6 @@ add_trait = {
 
 			}
 		}
-		on_complete = {
-			custom_effect_tooltip = USA_dcompleted8
-			USA = {set_country_flag = USA_armor_cunts_completed}
-			
-		}
 
 		equipment_bonus = {
 			hard_attack = 0.05
@@ -1027,11 +1067,6 @@ add_trait = {
 
 			}
 		}
-		on_complete = {
-			custom_effect_tooltip = USA_dcompleted9
-			
-			
-		}
 
 		equipment_bonus = {
 			armor_value = 0.25
@@ -1056,7 +1091,7 @@ trait = {
 
 	
 	equipment_bonus = {
-		breakthrough = 0.05
+		breakthrough = 0.1
 		build_cost_ic = 0.01
 	}
 }
@@ -1081,7 +1116,7 @@ trait = {
 	
 	equipment_bonus = {
 		reliability = 0.05
-		#hardness = -0.05
+		hardness = -0.05
 		build_cost_ic = 0.01
 	}
 }
@@ -1101,8 +1136,8 @@ trait = {
 	}
 	
 	equipment_bonus = {
-		soft_attack =  0.04
-		build_cost_ic = 0.01
+		soft_attack =  0.07
+		build_cost_ic = 0.02
 	}
 }
 
@@ -1121,11 +1156,38 @@ trait = {
 	}
 	
 	equipment_bonus = {
-		hard_attack  =0.05
+		soft_attack =  0.03
+		hard_attack  = 0.05
 		breakthrough = 0.05
-		build_cost_ic = 0.01
+		build_cost_ic = 0.02
 	}
 }
+
+trait = {
+		token = help_from_crystler
+		name = "Stable Quality Production"
+		icon = GFX_generic_mio_department_icon_facilities
+
+		position = { x= 0 y = 1 }
+		relative_position_id = hull
+
+		available = {
+		
+			custom_trigger_tooltip = {
+				tooltip = USA_dcompleted11
+				always = no
+			}
+		}
+		
+		limit_to_equipment_type = { 
+			mio_cat_eq_all_light_tank
+			mio_cat_eq_all_medium_tank
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	}
 
 }
 
@@ -1244,7 +1306,9 @@ USA_Fisher_armaments = {
 		available = {
 			USA = {
 				has_completed_focus = USA_quantity_and_quality
-				
+				mio:USA_Chrysler_Corporation = {
+
+				}
 				}
 			}
 
@@ -1993,6 +2057,7 @@ USA_norfolk_naval_yard_organization = {
 
 		all_parents = { generic_mio_trait_hardened_critical_components generic_mio_trait_secondary_fire_director_control }
 		any_parent =  { generic_mio_trait_super_heavy_shells generic_mio_trait_semi_armor_piercing_shells generic_mio_trait_high_velocity_guns }
+		any_parent =  { generic_mio_trait_advanced_armor_design generic_mio_trait_advanced_hydrodynamic_design }
 
 		equipment_bonus = {
 			max_strength = 0.1
