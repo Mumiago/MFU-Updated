@@ -1,0 +1,167 @@
+# Country scope. The purchase guard on each trait runs this once.
+mfu_air_buy_sm = {
+	mio:ENG_hawker_organization = { mfu_air_queue_discount = yes }
+}
+
+mfu_air_buy_hw = {
+	mio:ENG_supermarine_organization_new_one = { mfu_air_queue_discount = yes }
+}
+
+# The counter includes the current discount. Further purchases wait for later levels.
+mfu_air_queue_discount = {
+	if = {
+		limit = { has_mio_flag = mfu_air_joint_steps }
+		modify_mio_flag = { flag = mfu_air_joint_steps value = 1 }
+	}
+	else = { set_mio_flag = { flag = mfu_air_joint_steps value = 1 } }
+	mfu_air_settle = yes
+}
+
+# One pending reimbursement per ordinary level with the free bonus.
+# Only count it here. Changing funds from the size event can recursively grant levels.
+mfu_air_defer_step = {
+	if = {
+		limit = { has_mio_flag = mfu_air_steps_due }
+		modify_mio_flag = { flag = mfu_air_steps_due value = 1 }
+	}
+	else = { set_mio_flag = { flag = mfu_air_steps_due value = 1 } }
+}
+
+# MFU size n costs 200 + 800 * (n + 1). The engine factor only scales the 200.
+# Halve that part and prepay 400 per earned step. The free bonus is reimbursed separately.
+# Run on a purchase or the British daily tick. Commit all flags before adding funds.
+mfu_air_settle = {
+	if = {
+		limit = {
+			NOT = { has_mio_flag = mfu_air_settling }
+			NOT = { has_mio_flag = mfu_air_updating_level }
+			NOT = { has_mio_flag = mfu_air_scripted_size }
+			OR = {
+				has_mio_flag = mfu_air_steps_due
+				AND = {
+					has_mio_flag = mfu_air_joint_steps
+					NOT = { has_mio_flag = mfu_air_prepaid }
+				}
+			}
+		}
+		set_mio_flag = mfu_air_settling
+		set_temp_variable = { mfu_air_credit = 0 }
+		if = {
+			limit = { has_mio_flag = mfu_air_steps_due }
+			if = {
+				limit = { has_mio_flag = { flag = mfu_air_steps_due value > 1 } }
+				modify_mio_flag = { flag = mfu_air_steps_due value = -1 }
+			}
+			else = { clr_mio_flag = mfu_air_steps_due }
+			add_to_temp_variable = { mfu_air_credit = 800 }
+		}
+		if = {
+			limit = {
+				has_mio_flag = mfu_air_joint_steps
+				NOT = { has_mio_flag = mfu_air_prepaid }
+			}
+			set_temp_variable = { mfu_air_steps = size }
+			if = {
+				limit = {
+					NOT = { has_mio_flag = mfu_air_sm_fuel }
+					NOT = { has_mio_flag = mfu_air_hw_controls }
+				}
+				add_to_temp_variable = { mfu_air_steps = 1 }
+			}
+			multiply_temp_variable = { mfu_air_steps = 400 }
+			add_to_temp_variable = { mfu_air_credit = mfu_air_steps }
+			set_mio_flag = mfu_air_prepaid
+			set_mio_size_up_requirement_factor = 0.5
+		}
+		set_temp_variable = { mfu_air_discount_scale = 1 }
+		add_to_temp_variable = { mfu_air_discount_scale = modifier@military_industrial_organization_size_up_requirement }
+		multiply_temp_variable = { mfu_air_credit = mfu_air_discount_scale }
+		add_mio_funds = var:mfu_air_credit
+		clr_mio_flag = mfu_air_settling
+	}
+}
+
+# Reassert the fixed-price reduction for an active flag after loading a game.
+# This never pays an existing discount a second time.
+mfu_air_daily = {
+	if = {
+		limit = { has_mio_flag = mfu_air_prepaid }
+		set_mio_size_up_requirement_factor = 0.5
+	}
+	mfu_air_settle = yes
+}
+
+# A free cooperation trait raises size. Cover that extra step once at each ordinary level.
+mfu_air_grant_sm_fuel = {
+	if = {
+		limit = {
+			NOT = { has_mio_flag = mfu_air_sm_fuel }
+			NOT = { is_mio_trait_completed = mfu_air_sm_fuel }
+		}
+		set_mio_flag = mfu_air_sm_fuel
+		set_mio_flag = mfu_air_scripted_size
+		complete_mio_trait = { trait = mfu_air_sm_fuel show_modifiers = no }
+		clr_mio_flag = mfu_air_scripted_size
+		mfu_air_defer_step = yes
+		mfu_air_settle = yes
+	}
+}
+
+mfu_air_grant_hw_controls = {
+	if = {
+		limit = {
+			NOT = { has_mio_flag = mfu_air_hw_controls }
+			NOT = { is_mio_trait_completed = mfu_air_hw_controls }
+		}
+		set_mio_flag = mfu_air_hw_controls
+		set_mio_flag = mfu_air_scripted_size
+		complete_mio_trait = { trait = mfu_air_hw_controls show_modifiers = no }
+		clr_mio_flag = mfu_air_scripted_size
+		mfu_air_defer_step = yes
+		mfu_air_settle = yes
+	}
+}
+
+# A prerequisite picked in either order must unlock the same benefit.
+mfu_air_after_merlin = { set_country_flag = mfu_air_has_merlin }
+mfu_air_after_tooling = { set_country_flag = mfu_air_has_tooling }
+
+mfu_air_after_aero = {
+	set_country_flag = mfu_air_has_aero
+	mfu_air_check_controls = yes
+}
+
+mfu_air_after_controls = {
+	set_country_flag = mfu_air_has_controls
+	mfu_air_check_controls = yes
+}
+
+mfu_air_check_controls = {
+	if = {
+		limit = {
+			has_country_flag = mfu_air_has_aero
+			has_country_flag = mfu_air_has_controls
+		}
+		mio:ENG_hawker_organization = { mfu_air_grant_hw_controls = yes }
+	}
+}
+
+mfu_air_after_propellers = {
+	set_country_flag = mfu_air_has_propellers
+	mfu_air_check_tanks = yes
+}
+
+mfu_air_after_tanks = {
+	set_country_flag = mfu_air_has_tanks
+	mfu_air_check_tanks = yes
+}
+
+mfu_air_check_tanks = {
+	if = {
+		limit = {
+			has_country_flag = mfu_air_has_propellers
+			has_country_flag = mfu_air_has_tanks
+		}
+		mio:ENG_supermarine_organization_new_one = { mfu_air_grant_sm_fuel = yes }
+	}
+}

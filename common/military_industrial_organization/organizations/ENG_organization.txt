@@ -2151,13 +2151,12 @@ ENG_john_brown_organization = {
 ##        ##       ##     ## ##   ### ##       ##    ## 
 ##        ######## ##     ## ##    ## ########  ######  
 
-ENG_supermarine_organization_new_one = {
+MFU_supermarine_overseas = {
 	#include = generic_light_aircraft_organization
 	icon = GFX_idea_supermarine
 	
 	allowed = {	
 				OR = {
-					original_tag = ENG
 					original_tag = CAN
 					original_tag = SAF	
 					original_tag = NZL
@@ -2204,7 +2203,6 @@ ENG_supermarine_organization_new_one = {
 		equipment_bonus = {
 			air_agility = 0.03
 			maximum_speed = 0.05
-			air_attack = 0.03
 			air_defence = 0.03
 		}
 	}
@@ -2280,8 +2278,7 @@ ENG_supermarine_organization_new_one = {
 		relative_position_id = eng_expanded_production_facilities
 
 		equipment_bonus = {
-			maximum_speed = 0.03
-			air_agility = 0.03
+			air_agility = 0.09
 			reliability = -0.03
 		}
 	}
@@ -2296,8 +2293,7 @@ ENG_supermarine_organization_new_one = {
 		relative_position_id = eng_liquid_cooled_engines
 
 		equipment_bonus = {
-			maximum_speed = 0.03
-			air_agility = 0.03
+			air_agility = 0.09
 		}
 	}
 
@@ -2319,8 +2315,7 @@ ENG_supermarine_organization_new_one = {
 		all_parents = { eng_liquid_cooled_engines }
 
 		equipment_bonus = {
-			maximum_speed = 0.03
-			air_agility = 0.03
+			air_agility = 0.09
 			reliability = -0.02
 		}
 	}
@@ -2382,8 +2377,7 @@ ENG_supermarine_organization_new_one = {
 		}
 
 		equipment_bonus = {
-			maximum_speed = 0.03
-			air_agility = 0.02
+			air_agility = 0.06
 			air_range = 0.05
 		}
 
@@ -2494,7 +2488,7 @@ ENG_supermarine_organization_new_one = {
 
 	trait = {
 		token = eng_mio_trait_off_and_deff
-		name = "Avro Designs"
+		name = "Merlin 61 Engine"
 		icon = GFX_generic_mio_department_icon_plane_fighter_engine
 
 		position = { x=1  y=1 }
@@ -2502,7 +2496,19 @@ ENG_supermarine_organization_new_one = {
 
 		any_parent = { eng_maximum_wing_loads eng_heavier_airframe }
 
+		available = {
+			OR = {
+				ENG = {
+					has_tech = eng_fighter_1942
+				}
+				ENG = {
+					has_tech = eng_fighter_1943
+				}
+			}
+		}
+
 		equipment_bonus = {
+			maximum_speed = 0.15
 			build_cost_ic = 0.01
 			reliability = -0.03
 			air_attack = 0.02
@@ -2513,7 +2519,7 @@ ENG_supermarine_organization_new_one = {
 
 	trait = {
 		token = eng_production_air_8
-		name = "Multi-Stage Supercharger"
+		name = "Griffon Engine"
 		icon = GFX_generic_mio_department_icon_plane_fighter_quality
 
 		position = { x=1  y=1 }
@@ -2723,7 +2729,6 @@ ENG_supermarine_organization_new_one = {
 
 }
 
-
 ENG_supermarine_organization = {
 	include = generic_light_aircraft_organization
 	icon = GFX_idea_supermarine
@@ -2791,24 +2796,15 @@ ENG_supermarine_organization = {
 	}
 }
 
-ENG_hawker_organization = {
+MFU_hawker_overseas = {
 	include = generic_multi_role_aircraft_organization
 	icon = GFX_idea_hawker
 
 	available = {
-		OR = {
-			ENG = {
-				has_completed_focus = ENG_advanced_air_striking_force
-			}
-			ENG = {
-				has_completed_focus = ENG_new_generation_fighters
-			}
-		}
 		
 	}
 	allowed = {	
 				OR = {
-					original_tag = ENG
 					original_tag = CAN
 					original_tag = SAF	
 					original_tag = NZL
@@ -2816,6 +2812,1184 @@ ENG_hawker_organization = {
 					original_tag = MEX
 				}
 			}
+}
+
+
+# Domestic British aircraft companies. The overseas trees retain their original bonuses.
+ENG_supermarine_organization_new_one = {
+	include = MFU_supermarine_overseas
+	icon = GFX_idea_supermarine
+	allowed = { original_tag = ENG }
+	research_categories = { mio_cat_all_light_fighter_and_modules mfu_supermarine_research }
+
+	equipment_type = {
+		mio_cat_eq_bf109
+		medium_plane_fighter_airframe
+	}
+
+	delete_included_values = { initial_trait }
+	initial_trait = {
+		name = generic_mio_initial_trait_light_aircraft_designer
+
+		equipment_bonus = {
+			air_agility = 0.03
+			maximum_speed = 0.05
+			air_defence = 0.03
+			air_range = -0.10
+		}
+	}
+
+	override_trait = {
+		token = eng_expanded_production_facilities
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_expanded_production_facilities }
+						}
+						set_country_flag = mfu_air_paid_eng_expanded_production_facilities
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_fixed_tailwheels
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_fixed_tailwheels }
+						}
+						set_country_flag = mfu_air_paid_eng_fixed_tailwheels
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = ring_removal_1
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_ring_removal_1 }
+						}
+						set_country_flag = mfu_air_paid_ring_removal_1
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_liquid_cooled_engines
+		equipment_bonus = {
+			air_agility = 0.06
+			reliability = -0.03
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_liquid_cooled_engines }
+						}
+						set_country_flag = mfu_air_paid_eng_liquid_cooled_engines
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_advanced_aerodynamics
+		equipment_bonus = {
+			air_agility = 0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			custom_effect_tooltip = mfu_air_controls_tt
+			hidden_effect = {
+				FROM = {
+					mfu_air_after_aero = yes
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_advanced_aerodynamics }
+						}
+						set_country_flag = mfu_air_paid_eng_advanced_aerodynamics
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_fuselage_ordinance_rack
+		equipment_bonus = {
+			air_agility = 0.06
+			reliability = -0.02
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_fuselage_ordinance_rack }
+						}
+						set_country_flag = mfu_air_paid_eng_fuselage_ordinance_rack
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_mio_trait_ongoing_developmental_upgrades
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_mio_trait_ongoing_developmental_upgrades }
+						}
+						set_country_flag = mfu_air_paid_eng_mio_trait_ongoing_developmental_upgrades
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_mio_trait_ongoing_developmental_upgrades_2
+		delete_included_values = { limit_to_equipment_type }
+		equipment_bonus = {
+			air_agility = 0.04
+			air_range = 0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			custom_effect_tooltip = mfu_air_storage_tt
+			hidden_effect = {
+				FROM = {
+					mfu_air_after_propellers = yes
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_mio_trait_ongoing_developmental_upgrades_2 }
+						}
+						set_country_flag = mfu_air_paid_eng_mio_trait_ongoing_developmental_upgrades_2
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_mio_trait_ongoing_developmental_upgrades_3
+		delete_included_values = { limit_to_equipment_type }
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_mio_trait_ongoing_developmental_upgrades_3 }
+						}
+						set_country_flag = mfu_air_paid_eng_mio_trait_ongoing_developmental_upgrades_3
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_heavier_airframe
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_heavier_airframe }
+						}
+						set_country_flag = mfu_air_paid_eng_heavier_airframe
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_maximum_wing_loads
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_maximum_wing_loads }
+						}
+						set_country_flag = mfu_air_paid_eng_maximum_wing_loads
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_multi_purpose_aircraft
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_generic_mio_trait_multi_purpose_aircraft }
+						}
+						set_country_flag = mfu_air_paid_generic_mio_trait_multi_purpose_aircraft
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_fighter_specialization
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_generic_mio_trait_fighter_specialization }
+						}
+						set_country_flag = mfu_air_paid_generic_mio_trait_fighter_specialization
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_mio_trait_off_and_deff
+		equipment_bonus = {
+			maximum_speed = 0.15
+			build_cost_ic = 0.01
+			reliability = -0.03
+			air_attack = 0.02
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			custom_effect_tooltip = mfu_air_unlock_trials_tt
+			hidden_effect = {
+				FROM = {
+					mfu_air_after_merlin = yes
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_mio_trait_off_and_deff }
+						}
+						set_country_flag = mfu_air_paid_eng_mio_trait_off_and_deff
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_production_air_8
+		delete_included_values = { limit_to_equipment_type }
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_production_air_8 }
+						}
+						set_country_flag = mfu_air_paid_eng_production_air_8
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_production_air_heavy_guns
+		delete_included_values = { limit_to_equipment_type }
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_production_air_heavy_guns }
+						}
+						set_country_flag = mfu_air_paid_eng_production_air_heavy_guns
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_production_air_6
+		delete_included_values = { limit_to_equipment_type }
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_production_air_6 }
+						}
+						set_country_flag = mfu_air_paid_eng_production_air_6
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_production_air_7
+		delete_included_values = { limit_to_equipment_type }
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_production_air_7 }
+						}
+						set_country_flag = mfu_air_paid_eng_production_air_7
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_maintenance_first_design
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_maintenance_first_design }
+						}
+						set_country_flag = mfu_air_paid_eng_maintenance_first_design
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_mio_trait_fuselage_based_guns
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_mio_trait_fuselage_based_guns }
+						}
+						set_country_flag = mfu_air_paid_eng_mio_trait_fuselage_based_guns
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_mio_trait_elliptical_wings
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_mio_trait_elliptical_wings }
+						}
+						set_country_flag = mfu_air_paid_eng_mio_trait_elliptical_wings
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	override_trait = {
+		token = eng_mio_trait_fabric_skin
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_eng_mio_trait_fabric_skin }
+						}
+						set_country_flag = mfu_air_paid_eng_mio_trait_fabric_skin
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	add_trait = {
+		token = mfu_air_sm_fuel
+		name = mfu_air_sm_fuel
+		icon = GFX_generic_mio_trait_icon_air_defence
+		position = { x=0 y=3 }
+		visible = { always = no }
+		equipment_bonus = {
+			fuel_consumption = -0.05
+			air_defence = 0.04
+			air_agility = 0.04
+		}
+	}
+
+	add_trait = {
+		token = mfu_air_sm_clipped
+		name = mfu_air_sm_clipped
+		icon = GFX_generic_mio_trait_icon_air_agility
+		position = { x=4 y=1 }
+		all_parents = { eng_advanced_aerodynamics }
+		available = {
+			ENG = { has_tech = eng_fighter_1940 }
+		}
+		equipment_bonus = {
+			air_agility = 0.08
+			air_range = -0.03
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_sm_clipped }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_sm_clipped
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	add_trait = {
+		token = mfu_air_sm_local
+		name = mfu_air_sm_local
+		icon = GFX_generic_mio_trait_icon_air_defence
+		position = { x=7 y=1 }
+		all_parents = { eng_advanced_aerodynamics }
+		available = {
+			ENG = { has_tech = eng_fighter_1940 }
+		}
+		equipment_bonus = {
+			air_agility = 0.04
+			air_defence = 0.02
+			air_attack = 0.02
+			air_range = -0.02
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_sm_local }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_sm_local
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+
+	add_trait = {
+		token = mfu_air_sm_jigs
+		name = mfu_air_sm_jigs
+		icon = GFX_generic_mio_trait_icon_resources
+		position = { x=2 y=2 }
+		all_parents = { eng_mio_trait_fabric_skin }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = mfu_air_sm_jigs_req
+				ENG = { has_country_flag = mfu_air_has_tooling }
+			}
+		}
+		production_bonus = {
+			production_resource_need_factor = -0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_hawker_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_sm_jigs }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_sm_jigs
+						mfu_air_buy_sm = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+
+ENG_hawker_organization = {
+	icon = GFX_idea_hawker
+	allowed = { original_tag = ENG }
+	available = {
+		ENG = {
+			OR = {
+				has_completed_focus = ENG_advanced_air_striking_force
+				has_completed_focus = ENG_new_generation_fighters
+			}
+		}
+	}
+	research_categories = { mfu_hawker_research }
+	equipment_type = {
+		mio_cat_eq_hawker_fighters
+		medium_plane_fighter_airframe
+		mio_cat_eq_hawker_cas
+	}
+	tree_header_text = { text = mfu_air_hawker_col_0 x = 1 }
+	tree_header_text = { text = mfu_air_hawker_col_1 x = 3 }
+	tree_header_text = { text = mfu_air_hawker_col_2 x = 5 }
+	tree_header_text = { text = mfu_air_hawker_col_3 x = 7 }
+	tree_header_text = { text = mfu_air_hawker_col_4 x = 9 }
+
+	initial_trait = {
+		name = generic_mio_initial_trait_light_aircraft_designer
+		equipment_bonus = {
+			air_range = 0.05
+			air_defence = 0.05
+		}
+		production_bonus = {
+			production_resource_need_factor = -0.10
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_p1
+		name = mfu_air_hw_p1
+		icon = GFX_generic_mio_department_icon_plane_general_conversion
+		position = { x=1 y=0 }
+		production_bonus = {
+			production_efficiency_gain_factor = 0.17
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_p1 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_p1
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_p2
+		name = mfu_air_hw_p2
+		icon = GFX_generic_mio_trait_icon_resources
+		position = { x=2 y=1 }
+		any_parent = { mfu_air_hw_p1 mfu_air_hw_r1 }
+		production_bonus = {
+			production_resource_need_factor = -0.10
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_p2 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_p2
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_p3
+		name = mfu_air_hw_p3
+		icon = GFX_generic_mio_department_icon_facilities
+		position = { x=0 y=1 }
+		all_parents = { mfu_air_hw_p1 }
+		production_bonus = {
+			production_efficiency_gain_factor = 0.18
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_p3 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_p3
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_p4
+		name = mfu_air_hw_p4
+		icon = GFX_generic_mio_department_icon_plane_general_production
+		position = { x=1 y=2 }
+		all_parents = { mfu_air_hw_p3 mfu_air_hw_p2 }
+		production_bonus = {
+			production_resource_need_factor = -0.10
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			custom_effect_tooltip = mfu_air_unlock_jigs_tt
+			hidden_effect = {
+				FROM = {
+					mfu_air_after_tooling = yes
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_p4 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_p4
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_r1
+		name = mfu_air_hw_r1
+		icon = GFX_generic_mio_trait_icon_fuel_consumption
+		position = { x=3 y=0 }
+		equipment_bonus = {
+			air_range = 0.06
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_r1 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_r1
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_r2
+		name = mfu_air_hw_r2
+		icon = GFX_generic_mio_trait_icon_air_range
+		position = { x=4 y=1 }
+		any_parent = { mfu_air_hw_r1 mfu_air_hw_e1 }
+		equipment_bonus = {
+			air_range = 0.06
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_r2 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_r2
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_r3
+		name = mfu_air_hw_r3
+		icon = GFX_EMI_drop_tanks
+		position = { x=3 y=2 }
+		all_parents = { mfu_air_hw_r2 }
+		available = {
+			ENG = { OR = { has_tech = eng_fighter_1941 has_tech = eng_CAS_1941 } }
+		}
+		equipment_bonus = {
+			air_range = 0.07
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_r3 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_r3
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_r4
+		name = mfu_air_hw_r4
+		icon = GFX_EMI_self_sealing_fuel_tanks_small
+		position = { x=4 y=3 }
+		any_parent = { mfu_air_hw_r3 mfu_air_hw_e3 }
+		available = {
+			ENG = { OR = { has_tech = eng_fighter_1943 has_tech = eng_CAS_1943 } }
+		}
+		equipment_bonus = {
+			air_range = 0.06
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			custom_effect_tooltip = mfu_air_storage_tt
+			hidden_effect = {
+				FROM = {
+					mfu_air_after_tanks = yes
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_r4 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_r4
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_e1
+		name = mfu_air_hw_e1
+		icon = GFX_generic_mio_department_icon_plane_general_engine
+		position = { x=5 y=0 }
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			maximum_speed = 0.05
+			air_attack = 0.02
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_e1 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_e1
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_e2
+		name = mfu_air_hw_e2
+		icon = GFX_generic_mio_department_icon_plane_fighter_engine
+		position = { x=5 y=1 }
+		all_parents = { mfu_air_hw_e1 }
+		available = {
+			ENG = { has_tech = eng_fighter_1941 }
+		}
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			maximum_speed = 0.05
+			air_attack = 0.02
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_e2 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_e2
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_e3
+		name = mfu_air_hw_e3
+		icon = GFX_generic_mio_department_icon_plane_light_quality
+		position = { x=5 y=2 }
+		all_parents = { mfu_air_hw_e2 mfu_air_hw_c2 }
+		available = {
+			ENG = { has_tech = eng_fighter_1943 }
+		}
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			maximum_speed = 0.03
+			air_attack = 0.12
+			air_agility = 0.08
+			air_defence = -0.08
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_e3 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_e3
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_e4
+		name = mfu_air_hw_e4
+		icon = GFX_generic_mio_trait_icon_maximum_speed
+		position = { x=6 y=3 }
+		all_parents = { mfu_air_hw_e3 }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = mfu_air_hw_trials_req
+				ENG = { has_country_flag = mfu_air_has_merlin }
+			}
+		}
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			maximum_speed = 0.032
+			air_attack = 0.12
+			air_agility = 0.08
+			air_defence = -0.09
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_e4 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_e4
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_e5
+		name = mfu_air_hw_e5
+		icon = GFX_generic_mio_department_icon_plane_fighter_engine
+		position = { x=6 y=4 }
+		all_parents = { mfu_air_hw_e4 }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = mfu_air_hw_boost_req
+				ENG = { has_country_flag = mfu_air_paid_eng_production_air_8 }
+			}
+		}
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			maximum_speed = 0.07
+			air_attack = 0.11
+			air_defence = -0.10
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_e5 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_e5
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_c1
+		name = mfu_air_hw_c1
+		icon = GFX_generic_mio_trait_icon_air_defence
+		position = { x=7 y=0 }
+		equipment_bonus = {
+			air_defence = 0.07
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_c1 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_c1
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_c2
+		name = mfu_air_hw_c2
+		icon = GFX_generic_mio_trait_icon_air_agility
+		position = { x=6 y=1 }
+		all_parents = { mfu_air_hw_e1 mfu_air_hw_c1 }
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			air_agility = 0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			custom_effect_tooltip = mfu_air_controls_tt
+			hidden_effect = {
+				FROM = {
+					mfu_air_after_controls = yes
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_c2 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_c2
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_c3
+		name = mfu_air_hw_c3
+		icon = GFX_generic_mio_department_icon_plane_fighter_combat
+		position = { x=7 y=1 }
+		all_parents = { mfu_air_hw_c1 }
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			air_attack = 0.04
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_c3 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_c3
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_c4
+		name = mfu_air_hw_c4
+		icon = GFX_generic_mio_department_icon_plane_fighter_quality
+		position = { x=7 y=2 }
+		all_parents = { mfu_air_hw_c2 mfu_air_hw_c3 }
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			air_attack = 0.04
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_c4 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_c4
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_b1
+		name = mfu_air_hw_b1
+		icon = GFX_generic_mio_department_icon_plane_cas
+		position = { x=8 y=1 }
+		all_parents = { mfu_air_hw_c1 }
+		limit_to_equipment_type = { mio_cat_eq_hawker_cas }
+		equipment_bonus = {
+			air_ground_attack = 0.08
+			reliability = 0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_b1 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_b1
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_b2
+		name = mfu_air_hw_b2
+		icon = GFX_generic_mio_department_icon_plane_cas_combat
+		position = { x=9 y=2 }
+		all_parents = { mfu_air_hw_b1 }
+		available = {
+			ENG = { has_tech = eng_CAS_1941 }
+		}
+		limit_to_equipment_type = { mio_cat_eq_hawker_cas }
+		equipment_bonus = {
+			air_ground_attack = 0.08
+			air_defence = 0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_air_joint_for_supermarine_tt
+			hidden_effect = {
+				FROM = {
+					if = {
+						limit = {
+							tag = ENG
+							NOT = { has_country_flag = mfu_air_paid_mfu_air_hw_b2 }
+						}
+						set_country_flag = mfu_air_paid_mfu_air_hw_b2
+						mfu_air_buy_hw = yes
+					}
+				}
+			}
+		}
+	}
+
+	trait = {
+		token = mfu_air_hw_controls
+		name = mfu_air_hw_controls
+		icon = GFX_generic_mio_trait_icon_air_agility
+		position = { x=9 y=0 }
+		visible = { always = no }
+		limit_to_equipment_type = { mio_cat_eq_hawker_fighters medium_plane_fighter_airframe }
+		equipment_bonus = {
+			air_agility = 0.03
+			air_attack = 0.04
+		}
+	}
 }
 ENG_de_havilland_organization = {
 	include = generic_cas_aircraft_organization

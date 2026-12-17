@@ -1,0 +1,49 @@
+on_actions = {
+	# Only consume an applied discount. Never pay funds inside the size notification.
+	on_mio_size_increased = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_mio_flag = mfu_air_scripted_size }
+					NOT = { has_mio_flag = mfu_air_updating_level }
+					OR = {
+						has_mio_flag = mfu_air_prepaid
+						has_mio_flag = mfu_air_sm_fuel
+						has_mio_flag = mfu_air_hw_controls
+					}
+				}
+				set_mio_flag = mfu_air_updating_level
+				if = {
+					limit = { has_mio_flag = mfu_air_prepaid }
+					clr_mio_flag = mfu_air_prepaid
+					if = {
+						limit = { has_mio_flag = { flag = mfu_air_joint_steps value > 1 } }
+						modify_mio_flag = { flag = mfu_air_joint_steps value = -1 }
+					}
+					else = { clr_mio_flag = mfu_air_joint_steps }
+					set_mio_size_up_requirement_factor = 1
+				}
+				if = {
+					limit = {
+						OR = {
+							has_mio_flag = mfu_air_sm_fuel
+							has_mio_flag = mfu_air_hw_controls
+						}
+					}
+					mfu_air_defer_step = yes
+				}
+				clr_mio_flag = mfu_air_updating_level
+			}
+		}
+	}
+
+	# Process pending benefits after the level-up has finished, including banked points.
+	on_daily_ENG = {
+		effect = {
+			ENG = {
+				mio:ENG_supermarine_organization_new_one = { mfu_air_daily = yes }
+				mio:ENG_hawker_organization = { mfu_air_daily = yes }
+			}
+		}
+	}
+}
