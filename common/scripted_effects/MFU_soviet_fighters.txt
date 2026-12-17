@@ -1,0 +1,646 @@
+# MIO scope. The four air designers share a single national counter through 31 December 1938.
+
+mfu_sair_plan_preview = {
+	if = {
+		limit = { SOV = { date < 1939.1.1 NOT = { has_country_flag = mfu_sair_target_16 } } }
+		custom_effect_tooltip = mfu_sair_plan_tt
+		mfu_sair_target_preview = yes
+	}
+}
+
+mfu_sair_spaced_plan_preview = {
+	if = {
+		limit = { SOV = { date < 1939.1.1 NOT = { has_country_flag = mfu_sair_target_16 } } }
+		custom_effect_tooltip = mfu_sair_spaced_plan_tt
+		mfu_sair_target_preview = yes
+	}
+}
+
+mfu_sair_target_preview = {
+	if = {
+		limit = {
+			SOV = {
+				OR = {
+					check_variable = { mfu_sair_plan_picks = 3 }
+					check_variable = { mfu_sair_plan_picks = 7 }
+					check_variable = { mfu_sair_plan_picks = 11 }
+					check_variable = { mfu_sair_plan_picks = 15 }
+				}
+			}
+		}
+		custom_effect_tooltip = mfu_sair_target_tt
+	}
+}
+
+# Country scope. All ordinary trait callbacks guard their own purchase flags before entering here.
+
+mfu_sair_plan_purchase = {
+	if = {
+		limit = { date < 1939.1.1 NOT = { has_country_flag = mfu_sair_target_16 } }
+		add_to_variable = { mfu_sair_plan_picks = 1 }
+		if = {
+			limit = { check_variable = { mfu_sair_plan_picks = 4 } NOT = { has_country_flag = mfu_sair_target_4 } }
+			set_country_flag = mfu_sair_target_4
+			add_stability = 0.05
+			add_to_variable = { mfu_sair_mils_due = 4 }
+			add_to_variable = { mfu_sair_civs_due = 4 }
+			set_country_flag = mfu_sair_pending
+			mfu_sair_dispatch = yes
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_plan_picks = 8 } NOT = { has_country_flag = mfu_sair_target_8 } }
+			set_country_flag = mfu_sair_target_8
+			add_stability = 0.05
+			add_to_variable = { mfu_sair_mils_due = 4 }
+			add_to_variable = { mfu_sair_civs_due = 4 }
+			set_country_flag = mfu_sair_pending
+			mfu_sair_dispatch = yes
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_plan_picks = 12 } NOT = { has_country_flag = mfu_sair_target_12 } }
+			set_country_flag = mfu_sair_target_12
+			add_stability = 0.05
+			add_to_variable = { mfu_sair_mils_due = 4 }
+			add_to_variable = { mfu_sair_civs_due = 4 }
+			set_country_flag = mfu_sair_pending
+			mfu_sair_dispatch = yes
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_plan_picks = 16 } NOT = { has_country_flag = mfu_sair_target_16 } }
+			set_country_flag = mfu_sair_target_16
+			add_stability = 0.05
+			add_to_variable = { mfu_sair_mils_due = 4 }
+			add_to_variable = { mfu_sair_civs_due = 4 }
+			set_country_flag = mfu_sair_pending
+			mfu_sair_dispatch = yes
+		}
+	}
+}
+
+# Recipient MIO scope. Use earned size, including unspent points.
+# Hidden traits add size but their extra cost is already refunded separately.
+mfu_sair_pay_third = {
+	set_temp_variable = { mfu_sair_credit = size }
+	if = {
+		limit = { has_mio_flag = mfu_sair_exchange }
+		subtract_from_temp_variable = { mfu_sair_credit = 1 }
+	}
+	if = {
+		limit = { has_mio_flag = mfu_sair_tooling }
+		subtract_from_temp_variable = { mfu_sair_credit = 1 }
+	}
+	# MFU charges 200 + 800 times the next level number.
+	multiply_temp_variable = { mfu_sair_credit = 800 }
+	add_to_temp_variable = { mfu_sair_credit = 1000 }
+	set_temp_variable = { mfu_sair_scale = 1 }
+	add_to_temp_variable = { mfu_sair_scale = modifier@military_industrial_organization_size_up_requirement }
+	multiply_temp_variable = { mfu_sair_credit = mfu_sair_scale }
+	round_temp_variable = mfu_sair_credit
+
+	# Keep unpaid thirds of a fund on this MIO across purchases and saves.
+	if = {
+		limit = { has_mio_flag = mfu_sair_carry_one }
+		add_to_temp_variable = { mfu_sair_credit = 1 }
+		clr_mio_flag = mfu_sair_carry_one
+	}
+	else_if = {
+		limit = { has_mio_flag = mfu_sair_carry_two }
+		add_to_temp_variable = { mfu_sair_credit = 2 }
+		clr_mio_flag = mfu_sair_carry_two
+	}
+	set_temp_variable = { mfu_sair_remainder = mfu_sair_credit }
+	modulo_temp_variable = { var = mfu_sair_remainder value = 3 }
+	if = {
+		limit = { check_variable = { mfu_sair_remainder = 1 } }
+		set_mio_flag = mfu_sair_carry_one
+	}
+	else_if = {
+		limit = { check_variable = { mfu_sair_remainder = 2 } }
+		set_mio_flag = mfu_sair_carry_two
+	}
+	subtract_from_temp_variable = { mfu_sair_credit = mfu_sair_remainder }
+	divide_temp_variable = { mfu_sair_credit = 3 }
+	add_mio_funds = var:mfu_sair_credit
+}
+
+mfu_sair_l_assembly_preview = {
+	if = {
+		limit = { SOV = { check_variable = { mfu_sair_l_picks = 15 } } }
+		custom_effect_tooltip = mfu_sair_step_16_tt
+	}
+	if = {
+		limit = { SOV = { check_variable = { mfu_sair_l_picks = 19 } } }
+		custom_effect_tooltip = mfu_sair_step_20_tt
+	}
+	if = {
+		limit = { SOV = { has_completed_focus = SOV_solidify_the_aircraft_industry } }
+		custom_effect_tooltip = mfu_sair_fund_y_tt
+	}
+}
+
+mfu_sair_l_preview = {
+	mfu_sair_l_assembly_preview = yes
+	if = {
+		limit = { SOV = { OR = { check_variable = { mfu_sair_l_picks = 15 } check_variable = { mfu_sair_l_picks = 19 } } } }
+		mfu_sair_spaced_plan_preview = yes
+	}
+	else = { mfu_sair_plan_preview = yes }
+}
+
+mfu_sair_l_buy = {
+	add_to_variable = { mfu_sair_l_picks = 1 }
+	mfu_sair_plan_purchase = yes
+	if = {
+		limit = { check_variable = { mfu_sair_l_picks = 16 } NOT = { has_country_flag = mfu_sair_l_industry_16 } }
+		set_country_flag = mfu_sair_l_industry_16
+		add_to_variable = { mfu_sair_p651_due = 1 }
+		set_country_flag = mfu_sair_pending
+	}
+	if = {
+		limit = { check_variable = { mfu_sair_l_picks = 20 } NOT = { has_country_flag = mfu_sair_l_industry_20 } }
+		set_country_flag = mfu_sair_l_industry_20
+		add_to_variable = { mfu_sair_p568_due = 1 }
+		set_country_flag = mfu_sair_pending
+	}
+	if = { limit = { has_country_flag = mfu_sair_pending } mfu_sair_dispatch = yes }
+	if = {
+		limit = { has_completed_focus = SOV_solidify_the_aircraft_industry }
+		mio:SOV_yakovlev_design_bureau_organization = { mfu_sair_pay_third = yes }
+	}
+}
+
+mfu_sair_y_assembly_preview = {
+	if = {
+		limit = { SOV = { check_variable = { mfu_sair_y_picks = 15 } } }
+		custom_effect_tooltip = mfu_sair_step_16_tt
+	}
+	if = {
+		limit = { SOV = { check_variable = { mfu_sair_y_picks = 19 } } }
+		custom_effect_tooltip = mfu_sair_step_20_tt
+	}
+	if = {
+		limit = { SOV = { has_completed_focus = SOV_solidify_the_aircraft_industry } }
+		custom_effect_tooltip = mfu_sair_fund_l_tt
+	}
+}
+
+mfu_sair_y_preview = {
+	mfu_sair_y_assembly_preview = yes
+	if = {
+		limit = { SOV = { OR = { check_variable = { mfu_sair_y_picks = 15 } check_variable = { mfu_sair_y_picks = 19 } } } }
+		mfu_sair_spaced_plan_preview = yes
+	}
+	else = { mfu_sair_plan_preview = yes }
+}
+
+mfu_sair_y_buy = {
+	add_to_variable = { mfu_sair_y_picks = 1 }
+	mfu_sair_plan_purchase = yes
+	if = {
+		limit = { check_variable = { mfu_sair_y_picks = 16 } NOT = { has_country_flag = mfu_sair_y_industry_16 } }
+		set_country_flag = mfu_sair_y_industry_16
+		add_to_variable = { mfu_sair_p570_due = 1 }
+		set_country_flag = mfu_sair_pending
+	}
+	if = {
+		limit = { check_variable = { mfu_sair_y_picks = 20 } NOT = { has_country_flag = mfu_sair_y_industry_20 } }
+		set_country_flag = mfu_sair_y_industry_20
+		add_to_variable = { mfu_sair_p571_due = 1 }
+		set_country_flag = mfu_sair_pending
+	}
+	if = { limit = { has_country_flag = mfu_sair_pending } mfu_sair_dispatch = yes }
+	if = {
+		limit = { has_completed_focus = SOV_solidify_the_aircraft_industry }
+		mio:SOV_mig_design_bureau_organization = { mfu_sair_pay_third = yes }
+	}
+}
+
+mfu_sair_check_spar_exchange = {
+	if = {
+		limit = {
+			has_country_flag = mfu_sair_paid_y13
+			has_country_flag = mfu_sair_paid_l23
+		}
+		mio:SOV_mig_design_bureau_organization = {
+			if = {
+				limit = {
+					NOT = { has_mio_flag = mfu_sair_exchange }
+					NOT = { is_mio_trait_completed = mfu_sair_spar_exchange }
+				}
+				set_mio_flag = mfu_sair_scripted_size
+				complete_mio_trait = { trait = mfu_sair_spar_exchange show_modifiers = no }
+				clr_mio_flag = mfu_sair_scripted_size
+				set_mio_flag = mfu_sair_exchange
+				mfu_sair_queue_step = yes
+			}
+		}
+	}
+}
+
+mfu_sair_check_tank_exchange = {
+	if = {
+		limit = {
+			has_country_flag = mfu_sair_paid_l18
+			has_country_flag = mfu_sair_paid_y23
+		}
+		mio:SOV_yakovlev_design_bureau_organization = {
+			if = {
+				limit = {
+					NOT = { has_mio_flag = mfu_sair_exchange }
+					NOT = { is_mio_trait_completed = mfu_sair_tank_exchange }
+				}
+				set_mio_flag = mfu_sair_scripted_size
+				complete_mio_trait = { trait = mfu_sair_tank_exchange show_modifiers = no }
+				clr_mio_flag = mfu_sair_scripted_size
+				set_mio_flag = mfu_sair_exchange
+				mfu_sair_queue_step = yes
+			}
+		}
+	}
+}
+
+mfu_sair_check_tooling = {
+	if = {
+		limit = {
+			has_country_flag = mfu_sair_paid_l29
+			has_country_flag = mfu_sair_paid_y21
+		}
+		mio:SOV_mig_design_bureau_organization = {
+			if = {
+				limit = {
+					NOT = { has_mio_flag = mfu_sair_tooling }
+					NOT = { is_mio_trait_completed = mfu_sair_l_tooling }
+				}
+				set_mio_flag = mfu_sair_scripted_size
+				complete_mio_trait = { trait = mfu_sair_l_tooling show_modifiers = no }
+				clr_mio_flag = mfu_sair_scripted_size
+				set_mio_flag = mfu_sair_tooling
+				mfu_sair_queue_step = yes
+			}
+		}
+		mio:SOV_yakovlev_design_bureau_organization = {
+			if = {
+				limit = {
+					NOT = { has_mio_flag = mfu_sair_tooling }
+					NOT = { is_mio_trait_completed = mfu_sair_y_tooling }
+				}
+				set_mio_flag = mfu_sair_scripted_size
+				complete_mio_trait = { trait = mfu_sair_y_tooling show_modifiers = no }
+				clr_mio_flag = mfu_sair_scripted_size
+				set_mio_flag = mfu_sair_tooling
+				mfu_sair_queue_step = yes
+			}
+		}
+	}
+}
+
+# MIO scope. Each hidden trait adds one 800-fund increment to subsequent levels.
+mfu_sair_queue_step = {
+	if = {
+		limit = { has_mio_flag = mfu_sair_steps_due }
+		modify_mio_flag = { flag = mfu_sair_steps_due value = 1 }
+	}
+	else = { set_mio_flag = { flag = mfu_sair_steps_due value = 1 } }
+}
+
+mfu_sair_take_step = {
+	if = {
+		limit = { has_mio_flag = { flag = mfu_sair_steps_due value > 1 } }
+		modify_mio_flag = { flag = mfu_sair_steps_due value = -1 }
+	}
+	else = { clr_mio_flag = mfu_sair_steps_due }
+}
+
+mfu_sair_settle_step = {
+	if = {
+		limit = { has_mio_flag = mfu_sair_steps_due }
+		mfu_sair_take_step = yes
+		set_temp_variable = { mfu_sair_step_cost = 1 }
+		add_to_temp_variable = { mfu_sair_step_cost = modifier@military_industrial_organization_size_up_requirement }
+		multiply_temp_variable = { mfu_sair_step_cost = 800 }
+		if = {
+			limit = { has_mio_flag = mfu_sair_steps_due }
+			mfu_sair_take_step = yes
+			multiply_temp_variable = { mfu_sair_step_cost = 2 }
+		}
+		add_mio_funds = var:mfu_sair_step_cost
+	}
+}
+
+# State scope. One building per pass lets overflow move to a second core.
+
+mfu_sair_add_air_assembly = {
+	add_extra_state_shared_building_slots = 1
+	add_building_construction = { type = air_assembly level = 1 instant_build = yes }
+}
+
+mfu_sair_add_arms_factory = {
+	add_extra_state_shared_building_slots = 1
+	add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+}
+
+mfu_sair_add_industrial_complex = {
+	add_extra_state_shared_building_slots = 1
+	add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+}
+
+mfu_sair_add_aluminium = {
+	add_resource = { type = aluminium amount = 72 }
+}
+
+mfu_sair_add_rubber = {
+	add_resource = { type = rubber amount = 36 }
+}
+
+# Country scope. Retry only undelivered units, including after occupation or a reload.
+
+mfu_sair_dispatch = {
+	clr_country_flag = mfu_sair_pending
+	if = {
+		limit = { has_variable = mfu_sair_b653_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_b653_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+				}
+				prioritize = { 653 }
+				mfu_sair_add_aluminium = yes
+				SOV = { subtract_from_variable = { mfu_sair_b653_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_b653_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_b653_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_mils_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_mils_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					mfu_sair_plan_factory_state = yes
+					free_building_slots = { building = arms_factory size > 0 include_locked = yes include_constructions = yes }
+				}
+				mfu_sair_add_arms_factory = yes
+				SOV = { subtract_from_variable = { mfu_sair_mils_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_mils_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_mils_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_civs_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_civs_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					mfu_sair_plan_factory_state = yes
+					free_building_slots = { building = industrial_complex size > 0 include_locked = yes include_constructions = yes }
+				}
+				mfu_sair_add_industrial_complex = yes
+				SOV = { subtract_from_variable = { mfu_sair_civs_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_civs_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_civs_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_p239_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_p239_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes include_constructions = yes }
+				}
+				prioritize = { 239 }
+				mfu_sair_add_air_assembly = yes
+				SOV = { subtract_from_variable = { mfu_sair_p239_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_p239_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_p239_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_p251_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_p251_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes include_constructions = yes }
+				}
+				prioritize = { 251 }
+				mfu_sair_add_air_assembly = yes
+				SOV = { subtract_from_variable = { mfu_sair_p251_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_p251_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_p251_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_p252_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_p252_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes include_constructions = yes }
+				}
+				prioritize = { 252 }
+				mfu_sair_add_air_assembly = yes
+				SOV = { subtract_from_variable = { mfu_sair_p252_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_p252_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_p252_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_p568_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_p568_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes include_constructions = yes }
+				}
+				prioritize = { 568 }
+				mfu_sair_add_air_assembly = yes
+				SOV = { subtract_from_variable = { mfu_sair_p568_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_p568_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_p568_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_p570_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_p570_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes include_constructions = yes }
+				}
+				prioritize = { 570 }
+				mfu_sair_add_air_assembly = yes
+				SOV = { subtract_from_variable = { mfu_sair_p570_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_p570_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_p570_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_p571_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_p571_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes include_constructions = yes }
+				}
+				prioritize = { 571 }
+				mfu_sair_add_air_assembly = yes
+				SOV = { subtract_from_variable = { mfu_sair_p571_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_p571_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_p571_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_p651_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_p651_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes include_constructions = yes }
+				}
+				prioritize = { 651 }
+				mfu_sair_add_air_assembly = yes
+				SOV = { subtract_from_variable = { mfu_sair_p651_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_p651_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_p651_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_u248_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_u248_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+				}
+				prioritize = { 248 }
+				mfu_sair_add_rubber = yes
+				SOV = { subtract_from_variable = { mfu_sair_u248_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_u248_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_u248_due }
+	}
+	if = {
+		limit = { has_variable = mfu_sair_u249_due }
+		set_temp_variable = { mfu_sair_batch = mfu_sair_u249_due }
+		for_loop_effect = {
+			end = mfu_sair_batch
+			value = mfu_sair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = SOV
+					is_controlled_by = SOV
+					is_coastal = no
+				}
+				prioritize = { 249 }
+				mfu_sair_add_rubber = yes
+				SOV = { subtract_from_variable = { mfu_sair_u249_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_sair_u249_due > 0 } }
+			set_country_flag = mfu_sair_pending
+		}
+		else = { clear_variable = mfu_sair_u249_due }
+	}
+}
+
+mfu_sair_weekly = {
+	if = { limit = { has_country_flag = mfu_sair_pending } mfu_sair_dispatch = yes }
+}
