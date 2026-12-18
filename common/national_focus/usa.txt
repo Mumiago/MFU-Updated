@@ -203,6 +203,7 @@ focus_tree = {
 			}
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			#custom_effect_tooltip = USA_defund_new_deal_programs_tt2
+			custom_effect_tooltip = USA_defund_wpa_cost_tt
 			custom_effect_tooltip = USA_defund_new_deal_programs_tt
 			set_temp_variable = {
 				var = USA_defund_new_deal_agencies_temp_var
@@ -1299,7 +1300,7 @@ focus_tree = {
 				#value = 5
 				#tooltip = USA_new_deal_help_increase_tt2
 			#}
-			add_political_power = 100
+			add_political_power = 200
 			custom_effect_tooltip = USA_lower_crisis_level_by_10_tt
 			add_to_variable = { USA_crisis_level = -10 }
 
@@ -1580,9 +1581,61 @@ focus_tree = {
 		y = 1
 		cost = 4.3
 		completion_reward = {
-			add_power_balance_value = {
-				id = USA_power_balance
-				value = 0.25
+			# A Day to Live in Infamy swaps the balance of power, so pay into whichever one is active
+			# the real effect is hidden to skip the game's long "Effective change" list, the tooltips replace its first line
+			if = {
+				limit = { has_completed_focus = USA_a_day_to_live_in_infamy }
+				# power_balance_value is always positive as a variable (90% isolationist = 0.9), only the trigger is signed
+				set_temp_variable = { USA_office_bop_result = power_balance_value }
+				if = {
+					limit = { power_balance_value = { id = USA_power_balance2 value < -0.15 } }
+					add_to_temp_variable = { USA_office_bop_result = -0.15 }
+					custom_effect_tooltip = USA_office_bop_weariness_tt
+				}
+				else_if = {
+					limit = { power_balance_value = { id = USA_power_balance2 value < 0 } }
+					multiply_temp_variable = { USA_office_bop_result = -1 }
+					add_to_temp_variable = { USA_office_bop_result = 0.15 }
+					custom_effect_tooltip = USA_office_bop_enthusiasm_tt
+				}
+				else = {
+					add_to_temp_variable = { USA_office_bop_result = 0.15 }
+					clamp_temp_variable = { var = USA_office_bop_result min = 0 max = 1 }
+					custom_effect_tooltip = USA_office_bop_enthusiasm_tt
+				}
+				hidden_effect = {
+					add_power_balance_value = {
+						id = USA_power_balance2
+						value = 0.15
+					}
+				}
+			}
+			else = {
+				# power_balance_value is always positive as a variable (90% isolationist = 0.9), only the trigger is signed
+				set_temp_variable = { USA_office_bop_result = power_balance_value }
+				if = {
+					limit = { power_balance_value = { id = USA_power_balance value < -0.25 } }
+					add_to_temp_variable = { USA_office_bop_result = -0.25 }
+					custom_effect_tooltip = USA_office_bop_isolationist_tt
+				}
+				else_if = {
+					limit = { power_balance_value = { id = USA_power_balance value < 0 } }
+					multiply_temp_variable = { USA_office_bop_result = -1 }
+					add_to_temp_variable = { USA_office_bop_result = 0.25 }
+					custom_effect_tooltip = USA_office_bop_interventionist_tt
+				}
+				else = {
+					add_to_temp_variable = { USA_office_bop_result = 0.25 }
+					clamp_temp_variable = { var = USA_office_bop_result min = 0 max = 1 }
+					custom_effect_tooltip = USA_office_bop_interventionist_tt
+				}
+				hidden_effect = {
+					add_power_balance_value = {
+						id = USA_power_balance
+						value = 0.25
+					}
+				}
+				custom_effect_tooltip = USA_office_of_the_president_tt
 			}
 		}
 	}
