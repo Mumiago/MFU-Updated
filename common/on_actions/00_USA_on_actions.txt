@@ -1461,8 +1461,12 @@ on_actions = {
                 if = { limit = { NOT = { has_variable = USA_dockyard_output_cap } } set_variable = { USA_dockyard_output_cap = 0.45 } }
                 if = { limit = { NOT = { has_variable = USA_max_efficiency_cap } } set_variable = { USA_max_efficiency_cap = 0.20 } }
                 # shown on the Defund New Deal Programs tooltip (Sound Money)
+                # points lost = relief * relief / 50, keep in sync with the focus USA_defund_new_deal_programs in usa.txt
+                set_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
+                multiply_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
+                divide_temp_variable = { USA_sound_money_lost = 50 }
                 set_variable = { USA_sound_money_gap_shown = 50 }
-                subtract_from_variable = { USA_sound_money_gap_shown = USA_new_deal_help }
+                subtract_from_variable = { USA_sound_money_gap_shown = USA_sound_money_lost }
                 clamp_variable = { var = USA_sound_money_gap_shown min = 0 max = 50 }
                 set_variable = { USA_sm_factory_cap_shown = USA_sound_money_gap_shown }
                 multiply_variable = { USA_sm_factory_cap_shown = 0.007 }
@@ -1681,6 +1685,18 @@ on_actions = {
                         }
                     }
                 }
+            }
+            # Baruch something like every month since he is hired, it adds +2% factory/dockyard output (up to max +40% each ) to Politics and Economy of the United States,and +5% factory output, flat -25% mil and dockyard cost.
+            if = {
+                limit = {
+                    has_idea = USA_bernard_baruch_theorist_production
+                    check_variable = { USA_baruch_output_var < 0.40 }
+                }
+                add_to_variable = { USA_baruch_output_var = 0.02 }
+                add_to_variable = { USA_industrial_capacity_factory_var2 = 0.02 }
+                add_to_variable = { USA_dockyard_output_cap = 0.02 }
+                add_to_variable = { USA_industrial_capacity_dockyard_var2 = 0.02 }
+                force_update_dynamic_modifier = yes
             }
             if = {
                 limit = {

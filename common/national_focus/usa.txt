@@ -203,6 +203,7 @@ focus_tree = {
 			}
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			#custom_effect_tooltip = USA_defund_new_deal_programs_tt2
+			custom_effect_tooltip = USA_defund_wpa_cost_tt
 			custom_effect_tooltip = USA_defund_new_deal_programs_tt
 			set_temp_variable = {
 				var = USA_defund_new_deal_agencies_temp_var
@@ -234,8 +235,13 @@ focus_tree = {
 			add_manpower = USA_defund_new_deal_agencies_mp_temp_var
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			# Sound Money: the less New Deal relief was spent, the further the economy keeps growing
+			# points lost = relief * relief / 50, so each relief costs more than the last (10 -> 2, 25 -> 12.5, 40 -> 32, 50 -> all 50)
+			# keep in sync with USA_sound_money_gap_shown in 00_USA_on_actions.txt
+			set_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
+			multiply_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
+			divide_temp_variable = { USA_sound_money_lost = 50 }
 			set_temp_variable = { USA_sound_money_gap = 50 }
-			subtract_from_temp_variable = { USA_sound_money_gap = USA_new_deal_help }
+			subtract_from_temp_variable = { USA_sound_money_gap = USA_sound_money_lost }
 			clamp_temp_variable = { var = USA_sound_money_gap min = 0 max = 50 }
 			custom_effect_tooltip = USA_sound_money_tt
 			hidden_effect = {
@@ -1294,7 +1300,7 @@ focus_tree = {
 				#value = 5
 				#tooltip = USA_new_deal_help_increase_tt2
 			#}
-			add_political_power = 100
+			add_political_power = 200
 			custom_effect_tooltip = USA_lower_crisis_level_by_10_tt
 			add_to_variable = { USA_crisis_level = -10 }
 
@@ -1575,9 +1581,59 @@ focus_tree = {
 		y = 1
 		cost = 4.3
 		completion_reward = {
-			add_power_balance_value = {
-				id = USA_power_balance
-				value = 0.25
+			if = {
+				limit = { has_completed_focus = USA_a_day_to_live_in_infamy }
+				# power_balance_value is always positive as a variable (90% isolationist = 0.9), only the trigger is signed
+				set_temp_variable = { USA_office_bop_result = power_balance_value }
+				if = {
+					limit = { power_balance_value = { id = USA_power_balance2 value < -0.15 } }
+					add_to_temp_variable = { USA_office_bop_result = -0.15 }
+					custom_effect_tooltip = USA_office_bop_weariness_tt
+				}
+				else_if = {
+					limit = { power_balance_value = { id = USA_power_balance2 value < 0 } }
+					multiply_temp_variable = { USA_office_bop_result = -1 }
+					add_to_temp_variable = { USA_office_bop_result = 0.15 }
+					custom_effect_tooltip = USA_office_bop_enthusiasm_tt
+				}
+				else = {
+					add_to_temp_variable = { USA_office_bop_result = 0.15 }
+					clamp_temp_variable = { var = USA_office_bop_result min = 0 max = 1 }
+					custom_effect_tooltip = USA_office_bop_enthusiasm_tt
+				}
+				hidden_effect = {
+					add_power_balance_value = {
+						id = USA_power_balance2
+						value = 0.15
+					}
+				}
+			}
+			else = {
+				# power_balance_value is always positive as a variable (90% isolationist = 0.9), only the trigger is signed
+				set_temp_variable = { USA_office_bop_result = power_balance_value }
+				if = {
+					limit = { power_balance_value = { id = USA_power_balance value < -0.25 } }
+					add_to_temp_variable = { USA_office_bop_result = -0.25 }
+					custom_effect_tooltip = USA_office_bop_isolationist_tt
+				}
+				else_if = {
+					limit = { power_balance_value = { id = USA_power_balance value < 0 } }
+					multiply_temp_variable = { USA_office_bop_result = -1 }
+					add_to_temp_variable = { USA_office_bop_result = 0.25 }
+					custom_effect_tooltip = USA_office_bop_interventionist_tt
+				}
+				else = {
+					add_to_temp_variable = { USA_office_bop_result = 0.25 }
+					clamp_temp_variable = { var = USA_office_bop_result min = 0 max = 1 }
+					custom_effect_tooltip = USA_office_bop_interventionist_tt
+				}
+				hidden_effect = {
+					add_power_balance_value = {
+						id = USA_power_balance
+						value = 0.25
+					}
+				}
+				custom_effect_tooltip = USA_office_of_the_president_tt
 			}
 		}
 	}
@@ -7835,7 +7891,7 @@ focus_tree = {
 		}
 				
 		completion_reward = {
-			air_experience = 100
+			air_experience = 180
 			add_tech_bonus = {
 				category = air_equipment
 				uses = 1
@@ -8009,9 +8065,8 @@ focus_tree = {
 				remove_idea = USA_centralized_airforce_idea
 				add_idea = USA_centralized_airforce_2_idea
 			}
-			custom_effect_tooltip = USA_level_up_aircraft_twice_tt
+			custom_effect_tooltip = USA_level_up_aircraft_tt
 			hidden_effect = {
-				USA_aircraft_industry_level_up = yes 
 				USA_aircraft_industry_level_up = yes 
 			}
 			
@@ -8078,12 +8133,18 @@ focus_tree = {
 				remove_idea = USA_autonomous_airforce_idea
 				add_idea = USA_autonomous_airforce_2_idea
 			}
-			custom_effect_tooltip = USA_level_up_aircraft_twice_tt
+			custom_effect_tooltip = USA_level_up_aircraft_tt
 			hidden_effect = {
 				USA_aircraft_industry_level_up = yes 
-				USA_aircraft_industry_level_up = yes 
 			}
-			
+			custom_effect_tooltip = MANspace
+			mio:USA_north_american_aviation_organization = {
+				add_mio_funds = 2400
+			}
+			mio:USA_lockheed_organization = {
+				add_mio_funds = 2400
+			}
+			custom_effect_tooltip = MANspace
 			add_tech_bonus = {
 				bonus = 0.5
 				uses = 1
