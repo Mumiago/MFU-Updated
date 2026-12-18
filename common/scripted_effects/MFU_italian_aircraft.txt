@@ -1,0 +1,276 @@
+# Country scope. Count actual purchases when the competition closes.
+# Neither banked points nor the hidden engineering bonuses count.
+mfu_itair_count_macchi = {
+	set_temp_variable = { mfu_itair_picks = 0 }
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_varese } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_trials } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_saetta } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_licence } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_mounts } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_schneider } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_parts } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_folgore } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_veltro } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_jigs } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	if = {
+		limit = { mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_teams } }
+		add_to_temp_variable = { mfu_itair_picks = 1 }
+	}
+	set_temp_variable = { mfu_itair_prize = 0 }
+	if = {
+		limit = { check_variable = { mfu_itair_picks > 5 } }
+		set_temp_variable = { mfu_itair_prize = 10800 }
+	}
+	else_if = {
+		limit = { check_variable = { mfu_itair_picks > 3 } }
+		set_temp_variable = { mfu_itair_prize = 5600 }
+	}
+	else_if = {
+		limit = { check_variable = { mfu_itair_picks > 1 } }
+		set_temp_variable = { mfu_itair_prize = 2000 }
+	}
+}
+
+# Country scope, called from the buying designer. Resolve the partner outside the MIO definitions.
+mfu_itair_after_trials = {
+	if = {
+		limit = {
+			tag = ITA
+			mio:ITA_savoia_marchetti_organization = { is_mio_trait_completed = mfu_itair_race }
+		}
+		mfu_itair_join_savoia = yes
+	}
+}
+
+mfu_itair_after_race = {
+	if = {
+		limit = {
+			tag = ITA
+			mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_trials }
+		}
+		mfu_itair_join_savoia = yes
+	}
+}
+
+mfu_itair_after_jigs = {
+	if = {
+		limit = {
+			tag = ITA
+			mio:ITA_regiane_organization = { is_mio_trait_completed = mfu_itair_sagittario }
+		}
+		mfu_itair_join_reggiane = yes
+	}
+}
+
+mfu_itair_after_sagittario = {
+	if = {
+		limit = {
+			tag = ITA
+			mio:ITA_macchi_organization = { is_mio_trait_completed = mfu_itair_jigs }
+		}
+		mfu_itair_join_reggiane = yes
+	}
+}
+
+# Only one advanced focus can win. The second purchase in either order pays both designers.
+mfu_itair_join_reggiane = {
+	if = {
+		limit = { NOT = { has_country_flag = mfu_itair_joined } }
+		set_country_flag = mfu_itair_joined
+		mio:ITA_macchi_organization = {
+			set_mio_flag = mfu_itair_scripted_size
+			complete_mio_trait = { trait = mfu_itair_jigs_bonus show_modifiers = no }
+			clr_mio_flag = mfu_itair_scripted_size
+			set_mio_flag = mfu_itair_partner
+			mfu_itair_queue_step = yes
+		}
+		mio:ITA_regiane_organization = {
+			set_mio_flag = mfu_itair_scripted_size
+			complete_mio_trait = { trait = mfu_itair_sagittario_bonus show_modifiers = no }
+			clr_mio_flag = mfu_itair_scripted_size
+			set_mio_flag = mfu_itair_partner
+			mfu_itair_queue_step = yes
+		}
+	}
+}
+
+mfu_itair_join_savoia = {
+	if = {
+		limit = { NOT = { has_country_flag = mfu_itair_joined } }
+		set_country_flag = mfu_itair_joined
+		mio:ITA_macchi_organization = {
+			set_mio_flag = mfu_itair_scripted_size
+			complete_mio_trait = { trait = mfu_itair_trials_bonus show_modifiers = no }
+			clr_mio_flag = mfu_itair_scripted_size
+			set_mio_flag = mfu_itair_partner
+			mfu_itair_queue_step = yes
+		}
+		mio:ITA_savoia_marchetti_organization = {
+			set_mio_flag = mfu_itair_scripted_size
+			complete_mio_trait = { trait = mfu_itair_race_bonus show_modifiers = no }
+			clr_mio_flag = mfu_itair_scripted_size
+			set_mio_flag = mfu_itair_partner
+			mfu_itair_queue_step = yes
+		}
+	}
+}
+
+# Each hidden trait adds one size. Prepay the extra 800 funds for the next level.
+# Queue outside the size callback to avoid re-entering the level-up code.
+mfu_itair_queue_step = {
+	if = {
+		limit = { has_mio_flag = mfu_itair_steps_due }
+		modify_mio_flag = { flag = mfu_itair_steps_due value = 1 }
+	}
+	else = { set_mio_flag = { flag = mfu_itair_steps_due value = 1 } }
+}
+
+mfu_itair_settle = {
+	if = {
+		limit = { has_mio_flag = mfu_itair_steps_due }
+		if = {
+			limit = { has_mio_flag = { flag = mfu_itair_steps_due value > 1 } }
+			modify_mio_flag = { flag = mfu_itair_steps_due value = -1 }
+		}
+		else = { clr_mio_flag = mfu_itair_steps_due }
+		set_temp_variable = { mfu_itair_step = 1 }
+		add_to_temp_variable = { mfu_itair_step = modifier@military_industrial_organization_size_up_requirement }
+		multiply_temp_variable = { mfu_itair_step = 800 }
+		add_mio_funds = var:mfu_itair_step
+	}
+}
+
+# Italian air branch. Direct references include the designers still awaiting their focus.
+mfu_itair_air_focus_funding = {
+	custom_effect_tooltip = mfu_itair_air_focus_funding_tt
+	hidden_effect = {
+		mio:ITA_macchi_organization = { add_mio_funds_gain_factor = 0.15 }
+		mio:ITA_savoia_marchetti_organization = { add_mio_funds_gain_factor = 0.15 }
+		mio:ITA_regiane_organization = { add_mio_funds_gain_factor = 0.15 }
+		mio:ITA_caproni_organization = { add_mio_funds_gain_factor = 0.15 }
+		mio:ITA_piaggio_organization = { add_mio_funds_gain_factor = 0.15 }
+		mio:ITA_imam_organization = { add_mio_funds_gain_factor = 0.15 }
+		mio:ITA_crda_cant_organization = { add_mio_funds_gain_factor = 0.15 }
+	}
+}
+
+# Prefer Lombardy, Piedmont, Veneto and Emilia-Romagna. Never build in occupied or foreign states.
+mfu_itair_deliver = {
+	clr_country_flag = mfu_itair_pending
+	if = {
+		limit = { has_country_flag = mfu_itair_materials_due }
+		random_owned_state = {
+			limit = { is_core_of = ITA is_controlled_by = ITA }
+			prioritize = { 159 158 160 161 }
+			add_resource = { type = aluminium amount = 24 }
+			add_resource = { type = rubber amount = 8 }
+			ITA = { clr_country_flag = mfu_itair_materials_due }
+		}
+		if = {
+			limit = { has_country_flag = mfu_itair_materials_due }
+			set_country_flag = mfu_itair_pending
+		}
+	}
+	if = {
+		limit = { has_variable = mfu_itair_assembly_due }
+		set_temp_variable = { mfu_itair_batch = mfu_itair_assembly_due }
+		for_loop_effect = {
+			end = mfu_itair_batch
+			value = mfu_itair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = ITA
+					is_controlled_by = ITA
+					free_building_slots = { building = air_assembly size > 0 include_locked = yes }
+				}
+				prioritize = { 159 158 160 161 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = air_assembly level = 1 instant_build = yes }
+				ITA = { subtract_from_variable = { mfu_itair_assembly_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_itair_assembly_due > 0 } }
+			set_country_flag = mfu_itair_pending
+		}
+		else = { clear_variable = mfu_itair_assembly_due }
+	}
+	if = {
+		limit = { has_variable = mfu_itair_civ_due }
+		set_temp_variable = { mfu_itair_batch = mfu_itair_civ_due }
+		for_loop_effect = {
+			end = mfu_itair_batch
+			value = mfu_itair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = ITA
+					is_controlled_by = ITA
+					free_building_slots = { building = industrial_complex size > 0 include_locked = yes }
+				}
+				prioritize = { 159 158 160 161 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				ITA = { subtract_from_variable = { mfu_itair_civ_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_itair_civ_due > 0 } }
+			set_country_flag = mfu_itair_pending
+		}
+		else = { clear_variable = mfu_itair_civ_due }
+	}
+	if = {
+		limit = { has_variable = mfu_itair_mil_due }
+		set_temp_variable = { mfu_itair_batch = mfu_itair_mil_due }
+		for_loop_effect = {
+			end = mfu_itair_batch
+			value = mfu_itair_pass
+			random_owned_state = {
+				limit = {
+					is_core_of = ITA
+					is_controlled_by = ITA
+					free_building_slots = { building = arms_factory size > 0 include_locked = yes }
+				}
+				prioritize = { 159 158 160 161 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				ITA = { subtract_from_variable = { mfu_itair_mil_due = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { mfu_itair_mil_due > 0 } }
+			set_country_flag = mfu_itair_pending
+		}
+		else = { clear_variable = mfu_itair_mil_due }
+	}
+}
