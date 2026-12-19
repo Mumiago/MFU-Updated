@@ -1573,6 +1573,18 @@ on_actions = {
                 }
                 if = {
                     limit = {
+                        date > 1941.12.31
+                        check_variable = { USA_production_cost_synthetic_rubber_refinery_factor_var > 6 }
+                    }
+                    set_variable = { USA_production_cost_synthetic_rubber_refinery_factor_var = 6 }
+                    set_variable = { USA_production_cost_synthetic_refinery_factor_var = 6 }
+                    ENG = {
+                        set_variable = { ENG_production_speed_synthetic_refinery_factor_var = 6 }
+                        set_variable = { ENG_production_speed_synthetic_rubber_refinery_factor_var = 6 }
+                    }
+                }
+                if = {
+                    limit = {
                         AND = {
                             check_variable = { var = USA_production_cost_synthetic_rubber_refinery_factor_var value = 0 compare = greater_than }
                             date > 1942.6.1
@@ -1587,6 +1599,40 @@ on_actions = {
                         add_to_variable = { var = ENG_production_speed_synthetic_rubber_refinery_factor_var value =  -0.5 }
                     }
                     
+                }
+                every_country = {
+                    limit = {
+                        OR = {
+                            is_in_faction_with = ENG
+                            original_tag = RAJ
+                            original_tag = SAF
+                            original_tag = NZL
+                            original_tag = CAN
+                            original_tag = AST
+                            original_tag = FRA
+                        }
+                        NOT = { original_tag = ENG }
+                        NOT = { original_tag = USA }
+                    }
+                    set_variable = { OAK_refinery_cost_var = USA.USA_production_cost_synthetic_rubber_refinery_factor_var }
+                    if = {
+                        limit = { original_tag = POL }
+                        set_variable = { POL_production_speed_synthetic_refinery_factor_var = 0 }
+                        set_variable = { POL_production_speed_synthetic_rubber_refinery_factor_var = 0 }
+                    }
+                    if = {
+                        limit = { original_tag = HOL }
+                        set_variable = { HOL_economy_production_cost_synthetic_rubber_refinery_factor_var = 0 }
+                    }
+                    if = {
+                        limit = {
+                            NOT = { original_tag = CAN }
+                            NOT = { original_tag = AST }
+                            NOT = { original_tag = FRA }
+                            NOT = { has_dynamic_modifier = { modifier = OAK_allied_refinery_penalty } }
+                        }
+                        add_dynamic_modifier = { modifier = OAK_allied_refinery_penalty }
+                    }
                 }
 
             if = {
