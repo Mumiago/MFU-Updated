@@ -43,6 +43,13 @@ on_actions = {
 		effect = { 
             if = {
                 limit = {
+                    has_idea = unprepared_for_war
+                    date > 1942.12.31
+                }
+                remove_ideas = unprepared_for_war
+            }
+            if = {
+                limit = {
                     has_completed_focus = USA_never_at_a_disadvantage
                 }
                 if = {
@@ -1456,34 +1463,18 @@ on_actions = {
                   country_event = { id = usa.449 } 
                 
             }
-                # ticking economy: grows until a cap (base: factory +55%, dockyard +45%, max efficiency +20%; Sound Money raises them)
-                if = { limit = { NOT = { has_variable = USA_factory_output_cap } } set_variable = { USA_factory_output_cap = 0.55 } }
+                if = { limit = { NOT = { has_variable = USA_factory_output_cap } } set_variable = { USA_factory_output_cap = 0.15 } }
                 if = { limit = { NOT = { has_variable = USA_dockyard_output_cap } } set_variable = { USA_dockyard_output_cap = 0.45 } }
                 if = { limit = { NOT = { has_variable = USA_max_efficiency_cap } } set_variable = { USA_max_efficiency_cap = 0.20 } }
-                # shown on the Defund New Deal Programs tooltip (Sound Money)
-                # points lost = relief * relief / 50, keep in sync with the focus USA_defund_new_deal_programs in usa.txt
-                set_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
-                multiply_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
-                divide_temp_variable = { USA_sound_money_lost = 50 }
-                set_variable = { USA_sound_money_gap_shown = 50 }
-                subtract_from_variable = { USA_sound_money_gap_shown = USA_sound_money_lost }
-                clamp_variable = { var = USA_sound_money_gap_shown min = 0 max = 50 }
-                set_variable = { USA_sm_factory_cap_shown = USA_sound_money_gap_shown }
-                multiply_variable = { USA_sm_factory_cap_shown = 0.007 }
-                set_variable = { USA_sm_dockyard_cap_shown = USA_sound_money_gap_shown }
-                multiply_variable = { USA_sm_dockyard_cap_shown = 0.004 }
-                set_variable = { USA_sm_efficiency_cap_shown = USA_sound_money_gap_shown }
-                multiply_variable = { USA_sm_efficiency_cap_shown = 0.003 }
-                set_variable = { USA_sm_factory_growth_shown = USA_sound_money_gap_shown }
-                multiply_variable = { USA_sm_factory_growth_shown = 12 }
-                divide_variable = { USA_sm_factory_growth_shown = 100000 }
-                set_variable = { USA_sm_dockyard_growth_shown = USA_sound_money_gap_shown }
-                divide_variable = { USA_sm_dockyard_growth_shown = 10000 }
-                set_variable = { USA_sm_efficiency_growth_shown = USA_sound_money_gap_shown }
-                multiply_variable = { USA_sm_efficiency_growth_shown = 4 }
-                divide_variable = { USA_sm_efficiency_growth_shown = 100000 }
-                # factory and max efficiency caps count only what the spirit itself grew (focus bonuses sit on top)
-                if = { limit = { NOT = { has_variable = USA_ticker_factory_total } } set_variable = { USA_ticker_factory_total = 0.30 } }
+                if = {
+                    limit = { NOT = { has_variable = USA_wpa_duration } }
+                    set_variable = { USA_wpa_duration = 45 }
+                    if = {
+                        limit = { has_completed_focus = USA_defund_new_deal_programs }
+                        set_variable = { USA_wpa_duration = 50 }
+                    }
+                }
+                if = { limit = { NOT = { has_variable = USA_ticker_factory_total } } set_variable = { USA_ticker_factory_total = -0.10 } }
                 if = { limit = { NOT = { has_variable = USA_ticker_efficiency_total } } set_variable = { USA_ticker_efficiency_total = 0.05 } }
                 if = {
                     limit = { check_variable = { USA_ticker_factory_total < USA_factory_output_cap } }
@@ -1506,7 +1497,6 @@ on_actions = {
                     add_to_variable = { USA_ticker_efficiency_total = USA_tick_tmp }
                     add_to_variable = { USA_production_factory_max_efficiency_factor_var2 = USA_tick_tmp }
                 }
-                # resource gain grows until +15%, consumer goods shrink until -15%
                 if = {
                     limit = { check_variable = { USA_local_resources_factor_var2 < 0.15 } }
                     add_to_variable = { var = USA_local_resources_factor_var2 value = USA_monthly_economy_resource_gain }
@@ -1516,6 +1506,17 @@ on_actions = {
                     limit = { check_variable = { USA_consumer_goods_factor_var2 > -0.15 } }
                     add_to_variable = { var = USA_consumer_goods_factor_var2 value = USA_monthly_economy_consumer_goods_gain }
                     clamp_variable = { var = USA_consumer_goods_factor_var2 min = -0.15 }
+                }
+                if = {
+                    limit = {
+                        date > 1940.1.31
+                        check_variable = { USA_sound_money_cg_var < USA_sound_money_cg_max }
+                    }
+                    set_temp_variable = { USA_tick_tmp = USA_sound_money_cg_max }
+                    subtract_from_temp_variable = { USA_tick_tmp = USA_sound_money_cg_var }
+                    clamp_temp_variable = { var = USA_tick_tmp max = 0.003 }
+                    add_to_variable = { USA_sound_money_cg_var = USA_tick_tmp }
+                    subtract_from_variable = { USA_consumer_goods_factor_var2 = USA_tick_tmp }
                 }
                 add_to_variable = { var = USA_production_speed_naval_facility_factor_var value = USA_monthly_facility_construction_gain }
                 add_to_variable = { var = USA_production_speed_land_facility_factor_var value = USA_monthly_facility_construction_gain }
@@ -1572,6 +1573,18 @@ on_actions = {
                 }
                 if = {
                     limit = {
+                        date > 1941.12.31
+                        check_variable = { USA_production_cost_synthetic_rubber_refinery_factor_var > 6 }
+                    }
+                    set_variable = { USA_production_cost_synthetic_rubber_refinery_factor_var = 6 }
+                    set_variable = { USA_production_cost_synthetic_refinery_factor_var = 6 }
+                    ENG = {
+                        set_variable = { ENG_production_speed_synthetic_refinery_factor_var = 6 }
+                        set_variable = { ENG_production_speed_synthetic_rubber_refinery_factor_var = 6 }
+                    }
+                }
+                if = {
+                    limit = {
                         AND = {
                             check_variable = { var = USA_production_cost_synthetic_rubber_refinery_factor_var value = 0 compare = greater_than }
                             date > 1942.6.1
@@ -1586,6 +1599,40 @@ on_actions = {
                         add_to_variable = { var = ENG_production_speed_synthetic_rubber_refinery_factor_var value =  -0.5 }
                     }
                     
+                }
+                every_country = {
+                    limit = {
+                        OR = {
+                            is_in_faction_with = ENG
+                            original_tag = RAJ
+                            original_tag = SAF
+                            original_tag = NZL
+                            original_tag = CAN
+                            original_tag = AST
+                            original_tag = FRA
+                        }
+                        NOT = { original_tag = ENG }
+                        NOT = { original_tag = USA }
+                    }
+                    set_variable = { OAK_refinery_cost_var = USA.USA_production_cost_synthetic_rubber_refinery_factor_var }
+                    if = {
+                        limit = { original_tag = POL }
+                        set_variable = { POL_production_speed_synthetic_refinery_factor_var = 0 }
+                        set_variable = { POL_production_speed_synthetic_rubber_refinery_factor_var = 0 }
+                    }
+                    if = {
+                        limit = { original_tag = HOL }
+                        set_variable = { HOL_economy_production_cost_synthetic_rubber_refinery_factor_var = 0 }
+                    }
+                    if = {
+                        limit = {
+                            NOT = { original_tag = CAN }
+                            NOT = { original_tag = AST }
+                            NOT = { original_tag = FRA }
+                            NOT = { has_dynamic_modifier = { modifier = OAK_allied_refinery_penalty } }
+                        }
+                        add_dynamic_modifier = { modifier = OAK_allied_refinery_penalty }
+                    }
                 }
 
             if = {
@@ -1686,16 +1733,25 @@ on_actions = {
                     }
                 }
             }
-            # Baruch something like every month since he is hired, it adds +2% factory/dockyard output (up to max +40% each ) to Politics and Economy of the United States,and +5% factory output, flat -25% mil and dockyard cost.
             if = {
-                limit = {
-                    has_idea = USA_bernard_baruch_theorist_production
-                    check_variable = { USA_baruch_output_var < 0.40 }
-                }
-                add_to_variable = { USA_baruch_output_var = 0.02 }
-                add_to_variable = { USA_industrial_capacity_factory_var2 = 0.02 }
-                add_to_variable = { USA_dockyard_output_cap = 0.02 }
-                add_to_variable = { USA_industrial_capacity_dockyard_var2 = 0.02 }
+                limit = { has_idea = USA_bernard_baruch_theorist_production }
+                set_temp_variable = { USA_baruch_step = USA_new_deal_help }
+                multiply_temp_variable = { USA_baruch_step = -0.01 }
+                add_to_temp_variable = { USA_baruch_step = 0.70 }
+                clamp_temp_variable = { var = USA_baruch_step min = 0.10 max = 0.45 }
+                subtract_from_temp_variable = { USA_baruch_step = USA_baruch_output_var }
+                clamp_temp_variable = { var = USA_baruch_step max = 0.01 }
+                add_to_variable = { USA_baruch_output_var = USA_baruch_step }
+                add_to_variable = { USA_industrial_capacity_factory_var2 = USA_baruch_step }
+                add_to_variable = { USA_dockyard_output_cap = USA_baruch_step }
+                add_to_variable = { USA_industrial_capacity_dockyard_var2 = USA_baruch_step }
+                set_temp_variable = { USA_baruch_cost_step = USA_new_deal_help }
+                multiply_temp_variable = { USA_baruch_cost_step = 0.005 }
+                subtract_from_temp_variable = { USA_baruch_cost_step = 0.275 }
+                clamp_temp_variable = { var = USA_baruch_cost_step min = -0.15 max = 0 }
+                subtract_from_temp_variable = { USA_baruch_cost_step = USA_baruch_build_cost_var }
+                clamp_temp_variable = { var = USA_baruch_cost_step min = -0.01 }
+                add_to_variable = { USA_baruch_build_cost_var = USA_baruch_cost_step }
                 force_update_dynamic_modifier = yes
             }
             if = {
@@ -1703,14 +1759,19 @@ on_actions = {
                     USA = {
                         has_idea = USA_leon_handerson_theorist_production2
                     }
+                    check_variable = { USA_henderson_conversion_months < 12 }
                 }
+                add_to_variable = { USA_henderson_conversion_months = 1 }
                 set_temp_variable = {
-                    var = all_states_by_4
+                    var = USA_henderson_conversions
                     value = USA_succesful_WPA_program_var
                 }
-                divide_temp_variable = { all_states_by_4 = 4 }
+                divide_temp_variable = { USA_henderson_conversions = 3 }
+                set_temp_variable = { USA_henderson_late_wpa = USA_wpa_after_defund_var }
+                divide_temp_variable = { USA_henderson_late_wpa = 6 }
+                subtract_from_temp_variable = { USA_henderson_conversions = USA_henderson_late_wpa }
                 for_loop_effect = {
-				    end = all_states_by_4
+				    end = USA_henderson_conversions
                     random_owned_controlled_state = {
                         limit = {
                             has_state_flag = USA_finished_ABC_project
@@ -1728,7 +1789,14 @@ on_actions = {
                         }
                     }
                 }
-
+                if = {
+                    limit = { check_variable = { USA_henderson_conversion_months > 11 } }
+                    set_country_flag = USA_henderson_conversion_done
+                    swap_ideas = {
+                        remove_idea = USA_leon_handerson_theorist_production2
+                        add_idea = USA_leon_handerson_theorist_production
+                    }
+                }
             }
 			if = {
 				limit = {

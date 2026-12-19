@@ -1,0 +1,390 @@
+# Crown vs Legion: the struggle between the King (later Antonescu) and the Iron Guard
+ROM_power_balance = {
+	initial_value = 0.2
+	left_side = ROM_crown_side
+	right_side = ROM_legion_side
+	decision_category = ROM_balance_of_power_category
+
+	range = {
+		id = ROM_balance_range
+		min = -0.10
+		max = 0.10
+		modifier = {
+			stability_factor = -0.10
+		}
+		on_activate = {
+		}
+		on_deactivate = {
+		}
+	}
+
+	side = {
+		id = ROM_crown_side
+		icon = GFX_bop_ROM_crown_side
+
+		range = {
+			id = ROM_crown_low_range
+			min = -0.3
+			max = -0.1
+			modifier = {
+				stability_factor = 0.03
+				production_factory_efficiency_gain_factor = 0.05
+			}
+			on_activate = {
+				if = {
+					limit = {
+						has_country_flag = ROM_legion_path
+						NOT = { has_country_flag = ROM_antonescu_rules }
+						NOT = { has_idea = ROM_royalist_resistance_1 }
+					}
+					add_ideas = ROM_royalist_resistance_1
+				}
+				if = {
+					limit = {
+						has_country_flag = ROM_bop_last_side_legion
+						has_country_flag = ROM_legion_path
+						NOT = { has_country_flag = ROM_antonescu_rules }
+					}
+					country_event = { id = rom_rework.24 }
+				}
+				clr_country_flag = ROM_bop_last_side_legion
+				set_country_flag = ROM_bop_last_side_crown
+			}
+			on_deactivate = {
+				hidden_effect = {
+					if = {
+						limit = { has_idea = ROM_royalist_resistance_1 }
+						remove_ideas = ROM_royalist_resistance_1
+					}
+				}
+			}
+		}
+
+		range = {
+			id = ROM_crown_medium_range
+			min = -0.6
+			max = -0.3
+			modifier = {
+				stability_factor = 0.06
+				production_factory_efficiency_gain_factor = 0.10
+				production_factory_max_efficiency_factor = 0.02
+			}
+			on_activate = {
+				if = {
+					limit = {
+						has_country_flag = ROM_legion_path
+						NOT = { has_country_flag = ROM_antonescu_rules }
+						NOT = { has_idea = ROM_royalist_resistance_2 }
+					}
+					add_ideas = ROM_royalist_resistance_2
+				}
+			}
+			on_deactivate = {
+				hidden_effect = {
+					if = {
+						limit = { has_idea = ROM_royalist_resistance_2 }
+						remove_ideas = ROM_royalist_resistance_2
+					}
+				}
+			}
+		}
+
+		range = {
+			id = ROM_crown_high_range
+			min = -1
+			max = -0.6
+			modifier = {
+				stability_factor = 0.10
+				production_factory_efficiency_gain_factor = 0.15
+				production_factory_max_efficiency_factor = 0.04
+			}
+			on_activate = {
+				if = {
+					limit = {
+						has_country_flag = ROM_legion_path
+						NOT = { has_country_flag = ROM_antonescu_rules }
+						NOT = { has_idea = ROM_royalist_resistance_3 }
+					}
+					add_ideas = ROM_royalist_resistance_3
+				}
+			}
+			on_deactivate = {
+				hidden_effect = {
+					if = {
+						limit = { has_idea = ROM_royalist_resistance_3 }
+						remove_ideas = ROM_royalist_resistance_3
+					}
+				}
+			}
+		}
+	}
+
+	side = {
+		id = ROM_legion_side
+		icon = GFX_bop_ROM_legion_side
+
+		range = {
+			id = ROM_legion_low_range
+			min = 0.1
+			max = 0.3
+			modifier = {
+				war_support_factor = 0.03
+				weekly_manpower = 500
+				conscription_factor = 0.02
+				fascism_drift = 0.01
+			}
+			on_activate = {
+				if = {
+					limit = {
+						NOT = { has_country_flag = ROM_legion_path }
+						NOT = { has_idea = ROM_legionary_unrest_1 }
+					}
+					add_ideas = ROM_legionary_unrest_1
+				}
+				if = {
+					limit = {
+						has_country_flag = ROM_bop_last_side_crown
+						NOT = { has_country_flag = ROM_legion_path }
+					}
+					country_event = { id = rom_rework.24 }
+				}
+				clr_country_flag = ROM_bop_last_side_crown
+				set_country_flag = ROM_bop_last_side_legion
+			}
+			on_deactivate = {
+				hidden_effect = {
+					if = {
+						limit = { has_idea = ROM_legionary_unrest_1 }
+						remove_ideas = ROM_legionary_unrest_1
+					}
+				}
+			}
+		}
+
+		range = {
+			id = ROM_legion_medium_range
+			min = 0.3
+			max = 0.6
+			modifier = {
+				war_support_factor = 0.06
+				weekly_manpower = 1000
+				conscription_factor = 0.04
+				fascism_drift = 0.02
+			}
+			on_activate = {
+				if = {
+					limit = {
+						NOT = { has_country_flag = ROM_legion_path }
+						NOT = { has_idea = ROM_legionary_unrest_2 }
+					}
+					add_ideas = ROM_legionary_unrest_2
+				}
+			}
+			on_deactivate = {
+				hidden_effect = {
+					if = {
+						limit = { has_idea = ROM_legionary_unrest_2 }
+						remove_ideas = ROM_legionary_unrest_2
+					}
+				}
+			}
+		}
+
+		range = {
+			id = ROM_legion_high_range
+			min = 0.6
+			max = 1
+			modifier = {
+				war_support_factor = 0.10
+				weekly_manpower = 2000
+				conscription_factor = 0.06
+				fascism_drift = 0.03
+			}
+			on_activate = {
+				if = {
+					limit = {
+						NOT = { has_country_flag = ROM_legion_path }
+						NOT = { has_idea = ROM_legionary_unrest_3 }
+					}
+					add_ideas = ROM_legionary_unrest_3
+				}
+			}
+			on_deactivate = {
+				hidden_effect = {
+					if = {
+						limit = { has_idea = ROM_legionary_unrest_3 }
+						remove_ideas = ROM_legionary_unrest_3
+					}
+				}
+			}
+		}
+	}
+}
+
+# Romanian vs German control of Romanian industry (Antonescu's economy)
+ROM_industry_balance = {
+	initial_value = 0
+	left_side = ROM_romanian_industry_side
+	right_side = ROM_german_industry_side
+	decision_category = ROM_industry_balance_category
+
+	range = {
+		id = ROM_industry_balance_range
+		min = -0.10
+		max = 0.10
+		modifier = {
+		}
+		on_activate = {
+		}
+		on_deactivate = {
+		}
+	}
+
+	side = {
+		id = ROM_romanian_industry_side
+		icon = GFX_bop_ROM_romanian_industry_side
+
+		range = {
+			id = ROM_romanian_industry_low_range
+			min = -0.3
+			max = -0.1
+			modifier = {
+				stability_factor = 0.06
+				production_speed_buildings_factor = 0.05
+			}
+			on_activate = {
+			}
+			on_deactivate = {
+			}
+		}
+
+		range = {
+			id = ROM_romanian_industry_medium_range
+			min = -0.6
+			max = -0.3
+			modifier = {
+				stability_factor = 0.10
+				production_speed_buildings_factor = 0.10
+			}
+			on_activate = {
+			}
+			on_deactivate = {
+			}
+		}
+
+		range = {
+			id = ROM_romanian_industry_high_range
+			min = -1
+			max = -0.6
+			modifier = {
+				stability_factor = 0.16
+				production_speed_buildings_factor = 0.15
+				local_resources_factor = 0.05
+			}
+			on_activate = {
+			}
+			on_deactivate = {
+			}
+		}
+	}
+
+	side = {
+		id = ROM_german_industry_side
+		icon = GFX_bop_ROM_german_industry_side
+
+		range = {
+			id = ROM_german_industry_low_range
+			min = 0.1
+			max = 0.3
+			modifier = {
+				stability_factor = -0.09
+				war_support_factor = -0.09
+				industrial_capacity_factory = -0.025
+				production_factory_max_efficiency_factor = -0.015
+			}
+			on_activate = {
+				custom_effect_tooltip = ROM_german_capital_drift_tt
+				hidden_effect = {
+					add_power_balance_modifier = { id = ROM_industry_balance modifier = ROM_german_capital_drift_1 }
+				}
+				if = {
+					limit = { country_exists = GER }
+					GER = { add_ideas = ROM_reich_romanian_industry_1 }
+				}
+			}
+			on_deactivate = {
+				hidden_effect = {
+					remove_power_balance_modifier = { id = ROM_industry_balance modifier = ROM_german_capital_drift_1 }
+					if = {
+						limit = { country_exists = GER }
+						GER = { remove_ideas = ROM_reich_romanian_industry_1 }
+					}
+				}
+			}
+		}
+
+		range = {
+			id = ROM_german_industry_medium_range
+			min = 0.3
+			max = 0.6
+			modifier = {
+				stability_factor = -0.18
+				war_support_factor = -0.18
+				industrial_capacity_factory = -0.05
+				production_factory_max_efficiency_factor = -0.03
+				political_power_gain = -0.10
+			}
+			on_activate = {
+				custom_effect_tooltip = ROM_german_capital_drift_tt
+				hidden_effect = {
+					add_power_balance_modifier = { id = ROM_industry_balance modifier = ROM_german_capital_drift_2 }
+				}
+				if = {
+					limit = { country_exists = GER }
+					GER = { add_ideas = ROM_reich_romanian_industry_2 }
+				}
+			}
+			on_deactivate = {
+				hidden_effect = {
+					remove_power_balance_modifier = { id = ROM_industry_balance modifier = ROM_german_capital_drift_2 }
+					if = {
+						limit = { country_exists = GER }
+						GER = { remove_ideas = ROM_reich_romanian_industry_2 }
+					}
+				}
+			}
+		}
+
+		range = {
+			id = ROM_german_industry_high_range
+			min = 0.6
+			max = 1
+			modifier = {
+				stability_factor = -0.30
+				war_support_factor = -0.30
+				industrial_capacity_factory = -0.10
+				production_factory_max_efficiency_factor = -0.10
+				political_power_gain = -0.15
+			}
+			on_activate = {
+				custom_effect_tooltip = ROM_german_capital_drift_tt
+				hidden_effect = {
+					add_power_balance_modifier = { id = ROM_industry_balance modifier = ROM_german_capital_drift_3 }
+				}
+				if = {
+					limit = { country_exists = GER }
+					GER = { add_ideas = ROM_reich_romanian_industry_3 }
+				}
+			}
+			on_deactivate = {
+				hidden_effect = {
+					remove_power_balance_modifier = { id = ROM_industry_balance modifier = ROM_german_capital_drift_3 }
+					if = {
+						limit = { country_exists = GER }
+						GER = { remove_ideas = ROM_reich_romanian_industry_3 }
+					}
+				}
+			}
+		}
+	}
+}

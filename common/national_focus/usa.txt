@@ -234,18 +234,25 @@ focus_tree = {
 			add_political_power = USA_defund_new_deal_agencies_temp_var
 			add_manpower = USA_defund_new_deal_agencies_mp_temp_var
 			custom_effect_tooltip = USA_spacer_tooltip_tt
-			# Sound Money: the less New Deal relief was spent, the further the economy keeps growing
-			# points lost = relief * relief / 50, so each relief costs more than the last (10 -> 2, 25 -> 12.5, 40 -> 32, 50 -> all 50)
-			# keep in sync with USA_sound_money_gap_shown in 00_USA_on_actions.txt
-			set_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
-			multiply_temp_variable = { USA_sound_money_lost = USA_new_deal_help }
-			divide_temp_variable = { USA_sound_money_lost = 50 }
-			set_temp_variable = { USA_sound_money_gap = 50 }
-			subtract_from_temp_variable = { USA_sound_money_gap = USA_sound_money_lost }
-			clamp_temp_variable = { var = USA_sound_money_gap min = 0 max = 50 }
+			set_temp_variable = { USA_sound_money_gap = 0 }
+			if = {
+				limit = { check_variable = { USA_new_deal_help < 16 } }
+				set_temp_variable = { USA_sound_money_gap = 67.5 }
+			}
+			else_if = {
+				limit = { check_variable = { USA_new_deal_help < 26 } }
+				set_temp_variable = { USA_sound_money_gap = 50.625 }
+			}
+			else_if = {
+				limit = { check_variable = { USA_new_deal_help < 36 } }
+				set_temp_variable = { USA_sound_money_gap = 33.75 }
+			}
+			else_if = {
+				limit = { check_variable = { USA_new_deal_help < 46 } }
+				set_temp_variable = { USA_sound_money_gap = 16.875 }
+			}
 			custom_effect_tooltip = USA_sound_money_tt
 			hidden_effect = {
-				# caps: factory +0.7% / dockyard +0.4% / max efficiency +0.3% per point
 				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
 				multiply_temp_variable = { USA_sm_tmp = 0.007 }
 				add_to_variable = { USA_factory_output_cap = USA_sm_tmp }
@@ -255,7 +262,6 @@ focus_tree = {
 				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
 				multiply_temp_variable = { USA_sm_tmp = 0.003 }
 				add_to_variable = { USA_max_efficiency_cap = USA_sm_tmp }
-				# growth: factory +0.012% / dockyard +0.01% / max efficiency +0.004% a month per point (whole-number math: variables keep 3 decimals)
 				set_temp_variable = { USA_sm_tmp = USA_sound_money_gap }
 				multiply_temp_variable = { USA_sm_tmp = 12 }
 				divide_temp_variable = { USA_sm_tmp = 100000 }
@@ -267,6 +273,9 @@ focus_tree = {
 				multiply_temp_variable = { USA_sm_tmp = 4 }
 				divide_temp_variable = { USA_sm_tmp = 100000 }
 				add_to_variable = { USA_monthly_production_efficiency_cap_gain = USA_sm_tmp }
+				set_variable = { USA_sound_money_cg_max = USA_sound_money_gap }
+				multiply_variable = { USA_sound_money_cg_max = 0.002 }
+				set_variable = { USA_wpa_duration = 50 }
 			}
 		}
 	}	
@@ -1018,12 +1027,10 @@ focus_tree = {
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_labor_management_economy_tt
 
-			# instant, compromise: half of Little Steel / Money Talks
 			add_to_variable = { USA_industrial_capacity_factory_var2 = 0.11 }
 			add_to_variable = { USA_industrial_capacity_dockyard_var2 = 0.09 }
 			clamp_variable = { var = USA_industrial_capacity_dockyard_var2 max = USA_dockyard_output_cap }
 			add_to_variable = { USA_production_factory_max_efficiency_factor_var2 = 0.04 }
-			# instant, half of Money Talks
 			add_to_variable = { USA_local_resources_factor_var2 = 0.03 }
 			add_to_variable = { USA_consumer_goods_factor_var2 = -0.03 }
 
@@ -1107,7 +1114,6 @@ focus_tree = {
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_little_steel_modify_tt
 			custom_effect_tooltip = USA_little_steel_factory_monthly_tt
-			# instant, 2/5 of each cap
 			add_to_variable = { USA_industrial_capacity_factory_var2 = 0.22 }
 			add_to_variable = { USA_industrial_capacity_dockyard_var2 = 0.18 }
 			clamp_variable = { var = USA_industrial_capacity_dockyard_var2 max = USA_dockyard_output_cap }
@@ -1183,11 +1189,9 @@ focus_tree = {
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_little_steel_modify_tt
 			custom_effect_tooltip = USA_money_talks_monthly_consumer_goods_tt
-			# instant, 2/5 of each cap (resource gain +15%, consumer goods -15%)
 			add_to_variable = { USA_local_resources_factor_var2 = 0.06 }
 			add_to_variable = { USA_consumer_goods_factor_var2 = -0.06 }
 			add_to_variable = { USA_production_efficiency_base_var2 = -0.03 }
-			# instant, 2/5 of the cap
 			add_to_variable = { USA_production_factory_max_efficiency_factor_var2 = 0.08 }	
 			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_mt_building_slots_tt
@@ -1353,7 +1357,7 @@ focus_tree = {
 			custom_effect_tooltip = USA_modify_main_spirit_tt
 			add_to_variable = {
 				var = USA_production_speed_arms_factory_factor_var2
-				value = 0.10
+				value = 0.20
 				tooltip = arms_factory_build_speed_factor_tooltip
 			}
 
@@ -1534,12 +1538,12 @@ focus_tree = {
 			add_to_variable = {
 				var = USA_political_power_factor_var 
 				value = 0.2
-				tooltip = political_power_gain_daily_tooltip
+				tooltip = political_power_gain_modifier_tooltip
 			}
 			add_to_variable = {
 				var = USA_political_power_gain_var 
 				value = 0.1
-				tooltip = political_power_gain_modifier_tooltip
+				tooltip = political_power_gain_daily_tooltip
 			}
 		}
 	}
@@ -1583,7 +1587,6 @@ focus_tree = {
 		completion_reward = {
 			if = {
 				limit = { has_completed_focus = USA_a_day_to_live_in_infamy }
-				# power_balance_value is always positive as a variable (90% isolationist = 0.9), only the trigger is signed
 				set_temp_variable = { USA_office_bop_result = power_balance_value }
 				if = {
 					limit = { power_balance_value = { id = USA_power_balance2 value < -0.15 } }
@@ -1609,7 +1612,6 @@ focus_tree = {
 				}
 			}
 			else = {
-				# power_balance_value is always positive as a variable (90% isolationist = 0.9), only the trigger is signed
 				set_temp_variable = { USA_office_bop_result = power_balance_value }
 				if = {
 					limit = { power_balance_value = { id = USA_power_balance value < -0.25 } }
@@ -1867,7 +1869,7 @@ focus_tree = {
 		}
 		completion_reward = {
 			custom_effect_tooltip = USA_keynesian_mil_tt
-			custom_effect_tooltip = USA_modify_new_deal_tt
+			custom_effect_tooltip = USA_modify_main_spirit_tt
 			if = {
 				limit = {
 					check_variable = {
@@ -1877,12 +1879,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.3
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.3
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -1901,12 +1903,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.275
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.275
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -1925,12 +1927,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.25
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.25
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -1949,12 +1951,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.225
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.225
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -1973,12 +1975,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.2
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.2
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -1997,12 +1999,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.175
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.175
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -2021,12 +2023,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.15
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.15
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -2045,12 +2047,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.125
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.125
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -2069,12 +2071,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.1
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.1
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -2093,12 +2095,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.075
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.075
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -2117,12 +2119,12 @@ focus_tree = {
 					}
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.05
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.05
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -2137,12 +2139,12 @@ focus_tree = {
 				
 				}
 				add_to_variable = {
-					var = USA_production_speed_dockyard_factor_var
+					var = USA_production_speed_dockyard_factor_var2
 					value = 0.025
 					tooltip = dockyard_build_speed_factor_tooltip
 				}
 				add_to_variable = {
-					var = USA_production_speed_arms_factory_factor_var
+					var = USA_production_speed_arms_factory_factor_var2
 					value = 0.025
 					tooltip = arms_factory_build_speed_factor_tooltip
 				}
@@ -2349,12 +2351,12 @@ focus_tree = {
 			custom_effect_tooltip = USA_modify_main_spirit_tt
 			add_to_variable = {
 				var = USA_production_speed_arms_factory_factor_var2
-				value = 0.25
+				value = 0.10
 				tooltip = arms_factory_build_speed_factor_tooltip
 			}
 			add_to_variable = {
 				var = USA_production_speed_dockyard_factor_var2
-				value = 0.25
+				value = 0.10
 				tooltip = dockyard_build_speed_factor_tooltip
 			}
 			random_core_state = {
@@ -2536,6 +2538,11 @@ focus_tree = {
 				}
 			}
 			custom_effect_tooltip = USA_new_balance_of_power_tt
+			if = {
+				limit = { date < 1943.1.1 }
+				add_ideas = unprepared_for_war
+				custom_effect_tooltip = USA_wehrmacht_shadow_tt
+			}
 		
 			
 			ENG = {
@@ -2756,7 +2763,7 @@ focus_tree = {
         	#well supplied and motivated for med and light tanks, extra div rec rate. Something for air
 			custom_effect_tooltip = USA_command_post_modification_intro
 			add_to_variable = { 
-				var = army_morale_factor 
+				var = USA_army_morale_factor_var 
 				value = 0.05
 				tooltip = army_morale_factor_tooltip
 			}
@@ -2766,7 +2773,7 @@ focus_tree = {
 				tooltip = nav_targetting_tt
 			}
 			add_to_variable = { 
-				var = USA_naval_strike_targetting_factor_var 
+				var = USA_air_cas_efficiency_var 
 				value = 0.1
 				tooltip = air_supp_eff_tt
 			}
@@ -2802,7 +2809,6 @@ focus_tree = {
 		continue_if_invalid = no
 		prerequisite = { focus = USA_a_day_to_live_in_infamy }
 		completion_reward = {
-			add_ideas = unprepared_for_war
 			add_command_power = 100 
 			custom_effect_tooltip = USA_command_post_modification_intro
 			add_to_variable = { 
@@ -3837,11 +3843,11 @@ focus_tree = {
 					limit = { state = 369 }
 
 					create_unit = {
-						division = "division_names_group = \"USA_ARM_01\" division_template = \"Armored Division\" start_experience_factor = 0.5 start_equipment_factor = 0.6" 
+						division = "division_template = \"Armored Division\" start_experience_factor = 0.5 start_equipment_factor = 0.6" 
 						owner = USA
 					} 
 					create_unit = {
-						division = "division_names_group = \"USA_ARM_01\" division_template = \"Armored Division\" start_experience_factor = 0.5 start_equipment_factor = 0.6" 
+						division = "division_template = \"Armored Division\" start_experience_factor = 0.5 start_equipment_factor = 0.6" 
 						owner = USA
 					}  
 				}
@@ -4320,6 +4326,10 @@ focus_tree = {
 			factor = 100 
 		}
 		available_if_capitulated = yes		
+
+		available = {
+			date > 1941.12.31
+		}
 
 		bypass = {
 		}
@@ -8582,7 +8592,6 @@ focus_tree = {
 			459={is_controlled_by_ROOT_or_ally=yes}
 		}
 		completion_reward = {
-			remove_ideas = unprepared_for_war
 			459 = {
 				strategic_state_location = {
 					favorable_approach = 4146 # Province ID
