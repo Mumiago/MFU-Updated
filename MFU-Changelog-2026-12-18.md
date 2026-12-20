@@ -113,7 +113,7 @@ Macchi's industrial traits also grant **2 civilian factories, 4 military factori
 ## Air combat and anti-aircraft fire
 
 - **CAS** deals **20% more base damage** to both division strength and organisation. Divisional AA now reaches its **70% damage reduction cap** with less AA. Unprotected divisions are the biggest losers here.
-- Land-based CAS is harder to spot but more fragile once intercepted. Soviet Zveno aircraft also received visibility and defence adjustments.
+- **Land-based CAS** now has **10 air defence in 1935**, gaining one point per model up to **15 in 1945**. All six models use standard air combat exposure. Soviet Zveno aircraft also received visibility and defence adjustments.
 - **Tactical bombers** get twice their previous air attack. **Strategic and intercontinental bombers** get 50% more. This increases the damage bombers can deal to interceptors. Bomb payloads are unchanged.
 - Bomber defence now follows a new progression across model years. The old visibility penalties on individual bomber models are gone. Strategic bombing missions now have double base visibility.
 - Raids against **air and tank assemblies** use updated success calculations to account for the new aircraft balance.
@@ -122,14 +122,14 @@ Macchi's industrial traits also grant **2 civilian factories, 4 military factori
 
 ## Night air combat
 
-- At full darkness, **all aircraft** take a **100% air attack penalty** and a **70% air defence penalty**. Veteran wings lose their separate 15% night penalty reduction.
+- At full darkness, aircraft receive a **15% air defence bonus**. The base air attack penalty remains **100%**. Veteran wings lose their separate 15% night penalty reduction.
 - **Strategic bombing visibility** gets a night modifier of **-100 percentage points** against the existing +100% mission bonus. Ground radar still helps interceptors find bombers. Night detection and bombing targeting penalties are unchanged.
 - **Escort strength** depends more on air attack. A stock 1940 light fighter keeps roughly the same calculated escort strength by day. At zero air attack its escort strength is halved.
-- Regular air-to-air combat deals **20% more damage** to help offset lower overnight losses. This applies to both sides by day and night. Carrier battles and state AA keep their existing damage settings.
+- Regular air-to-air combat deals **10% more damage** than before the update, down from a 20% increase. This applies to both sides by day and night. Carrier battles and AA damage to aircraft are unchanged by this adjustment.
 - **Basic Aircraft Interception Radar** remains a 1941 technology. Every country needs it to research the 1940 heavy fighter. The 1938 and 1940 models share the same daytime stats and IC cost.
-- Heavy fighters reduce their own night penalty by **35% in 1940**, **45% in 1942** and **60% in 1944**.
-- **Miniaturized Aircraft Interception Radar** reduces the night penalty by **20% for all aircraft**. The 1944 heavy fighter can be researched without it. Both radar technologies retain their 20% weather penalty reductions.
-- Germany's **Fortify the Kammhuber Line** grants the 1944 heavy fighter technology for free. Italy's **License the DB 601** now covers light fighters only.
+- The **1940, 1942 and 1944 heavy fighters** each reduce their night operations penalty by **100%**.
+- **Miniaturized Aircraft Interception Radar** adds **5% interception detection** and **5% heavy fighter maximum speed** by day and night. It retains the **20% night penalty reduction for all aircraft**. The 1944 heavy fighter can be researched without it. Both radar technologies retain their 20% weather penalty reductions.
+- Germany needs **Basic Aircraft Interception Radar** to start **Fortify the Kammhuber Line**. Completing the focus grants the next heavy fighter technology for free, up to the 1944 model. Italy's **License the DB 601** now covers light fighters only.
 - **Ground Scanning Radar** replaces its 30% strategic bombing visibility reduction with **+10% Ground Bombing Targeting**.
 - **Night Bombing** reduces the night penalty on strategic bombing missions by 20% on selection and another 15% at mastery. It no longer reduces bomber visibility or the general night penalty.
 - Britain's **Charles Portal** and Italy's **Francesco Pricolo** reduce the strategic bombing night penalty by 20%. They no longer improve fighter combat at night. Other countries lose access to Night Operations air chiefs.
@@ -139,12 +139,18 @@ Macchi's industrial traits also grant **2 civilian factories, 4 military factori
 - **Air Reformer** chiefs at all three ranks grant +15% air doctrine mastery gain alongside their existing air XP bonuses.
 - **Fighter engines** now improve agility without adding speed. At both upgrade levels combined, fighters gain 24% agility for 5% less range and 4% higher cost. Heavy fighters gain 20% agility for 8% higher cost.
 - The standard aircraft engine upgrade gives 10% agility per level, up from 4%. The variant designer now shows the separate fighter engine upgrades.
-- **Heavy fighters** are harder to detect but lose roughly half their defence. The 1936 and 1938 models lose about 5% air attack, the 1940 model loses about 15%, and the 1942 and 1944 models lose 10%. **Jet fighters** lose much of their agility and gain a little firepower. **Rocket interceptors** gain defence.
+- **Heavy fighters** are harder to detect but lose roughly half their defence. The 1936 and 1938 models lose about 5% air attack. Base air attack is **89 in 1940**, **106 in 1942** and **120 in 1944**. **Jet fighters** lose much of their agility and gain a little firepower. **Rocket interceptors** gain defence.
 - **Dogfighting Experience** now grants 5% speed to fighters and heavy fighters. Air Skirmish loses its two 5% speed bonuses.
 - German and Italian Spanish Civil War air focuses now require an air grand doctrine. Each qualifying focus selects Dogfighting Experience if needed and awards **160 mastery**. Italy’s previous flat air XP rewards are removed.
 - Removed the **Propulsion Experimenters** MIO policy. Focke-Wulf, Lavochkin and Yakovlev can use Perfect Finish, Wind Tunnel Pioneers and Modular Assembly.
 - **Japan** - Mitsubishi no longer covers heavy fighters. Nakajima (bombers and transports) and Yokosuka (naval bombers and carrier aircraft) now get +100% MIO funds gain, up from +40%.
 - Generic medium, heavy and naval aircraft designers now get +100% MIO funds gain. Updated aircraft research assignments and cleaned up MIO trait names, icons and tooltips.
+
+## Artillery MIOs
+
+- Buying a trait returns **300 funds toward the same MIO's next level** for every trait already bought in a different branch. The starting trait and purchases in the same branch do not count.
+- For example, four artillery purchases return no funds on their own. Buy two anti-tank traits next and each returns **1,200 funds**. Your first anti-air trait would then return **1,800 funds**.
+- The four refund branches are **artillery and rocket artillery**, **infantry and field guns**, **anti-tank** and **anti-air**. Built for Rapid Fire counts toward infantry and field guns.
 
 ## Industry, armour and national balance
 

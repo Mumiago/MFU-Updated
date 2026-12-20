@@ -1762,16 +1762,15 @@ on_actions = {
                     check_variable = { USA_henderson_conversion_months < 12 }
                 }
                 add_to_variable = { USA_henderson_conversion_months = 1 }
-                set_temp_variable = {
-                    var = USA_henderson_conversions
-                    value = USA_succesful_WPA_program_var
-                }
-                divide_temp_variable = { USA_henderson_conversions = 3 }
-                set_temp_variable = { USA_henderson_late_wpa = USA_wpa_after_defund_var }
-                divide_temp_variable = { USA_henderson_late_wpa = 6 }
-                subtract_from_temp_variable = { USA_henderson_conversions = USA_henderson_late_wpa }
+                # Six half-credits per conversion. Never run a loop for a partial group.
+                set_temp_variable = { USA_henderson_credits = USA_succesful_WPA_program_var }
+                multiply_temp_variable = { USA_henderson_credits = 2 }
+                subtract_from_temp_variable = { USA_henderson_credits = USA_wpa_after_defund_var }
                 for_loop_effect = {
-				    end = USA_henderson_conversions
+                    start = 6
+                    end = USA_henderson_credits
+                    add = 6
+                    compare = less_than_or_equals
                     random_owned_controlled_state = {
                         limit = {
                             has_state_flag = USA_finished_ABC_project

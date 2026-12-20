@@ -23,7 +23,7 @@ The table gives additive MIO modifiers in percent. Each row uses a completed leg
 
 **First matchup to test** is the La-5 against both German designers at equal factory investment. Its +10% production capacity and −15% IC cost imply about 29% more planes than the same base model at equal efficiency (1.10 / 0.85). Its +10% efficiency cap can increase the difference over time. Short range and lower defence may offset this in combat. Repeat at equal aircraft counts to separate industrial output from combat effectiveness.
 
-**Carrier CAS** warrants a separate test. The 1943 carrier model has 26.1 defence, 500 range, 24.3 ground attack and 55.8 IC cost. The land model has 8.45 defence, 1,100 range, 24.75 ground attack and 52.65 IC cost. Test a short-range land mission where both cover the zone, then a longer mission. The land model also has a −0.346 visibility modifier. Defence alone cannot establish the casualty ratio.
+**Carrier CAS** warrants a separate test. The 1943 carrier model has 26.1 defence, 500 range, 24.3 ground attack and 55.8 IC cost. After the CAS rebalance, the land model has 14 defence, 1,100 range, 24.75 ground attack and 52.65 IC cost. Both models use standard air combat exposure. Test a short-range land mission where both cover the zone, then a longer mission. Defence alone cannot establish the casualty ratio.
 
 **Ground support** gained 20% to both base strength and organization damage. The AA reduction coefficient rose from 0.75 to 1.32958. Compare targets with no AA, support AA and heavy AA before drawing conclusions. Fighter engines now give 24% agility and −5% range at two upgrades. Heavy fighter engines give 20% agility at +8% cost. Neither engine gives speed.
 

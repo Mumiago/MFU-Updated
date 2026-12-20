@@ -8096,7 +8096,6 @@ focus_tree = {
 		icon = GFX_GER_racehorse
 		prerequisite = { focus = GER_jagdwaffe_investments }
 		relative_position_id = GER_jagdwaffe_investments 
-		mutually_exclusive = { focus = GER_warhorse }
 		x = -1
 		y = 1
 		cost = 2.9
@@ -8111,10 +8110,10 @@ focus_tree = {
 				technology = ger_fighter_1942
 				uses = 2
 				bonus = 0.75
-				name = GER_fuck_names
+				name = GER_racehorse
 			}
 			mio:GER_messerschmitt_organization_new_one = {
-				add_mio_funds_gain_factor = .15
+				add_mio_funds_gain_factor = 0.30
 			}
 		}
 	}	
@@ -8123,7 +8122,6 @@ focus_tree = {
 		icon = GFX_GER_cavalry_horse
 		prerequisite = { focus = GER_jagdwaffe_investments }
 		relative_position_id = GER_jagdwaffe_investments 
-		mutually_exclusive = { focus = GER_racehorse }
 		x = 1
 		y = 1
 		cost = 2.9
@@ -8137,10 +8135,10 @@ focus_tree = {
 				technology = ger_fighter_1941
 				uses = 1
 				bonus = 3
-				name = GER_fuck_names
+				name = GER_warhorse
 			}
 			mio:GER_focke_wulf_organization = {
-				add_mio_funds_gain_factor = .5
+				add_mio_funds_gain_factor = 0.80
 			}
 		}
 	}	
@@ -8667,7 +8665,7 @@ focus_tree = {
 		available_if_capitulated = yes	
 
 		available = {
-
+			has_tech = night_fighters1
 		}
 
 		cancelable = no
@@ -8681,9 +8679,32 @@ focus_tree = {
 				specialization = specialization_nuclear
 				value = 1
 			}
+			# Check the newest known model first, including equivalent generic technologies.
 			if = {
-				limit = { NOT = { has_tech = ger_heavy_fighter_1944 } }
-				set_technology = { ger_heavy_fighter_1944 = 1 }
+				limit = { OR = { has_tech = ger_heavy_fighter_1944 has_tech = heavy_fighter_1944 } }
+				custom_effect_tooltip = GER_kammhuber_heavy_fighters_complete_tt
+			}
+			else = {
+				custom_effect_tooltip = GER_kammhuber_next_heavy_fighter_tt
+				if = {
+					limit = { OR = { has_tech = ger_heavy_fighter_1942 has_tech = heavy_fighter_1942 } }
+					set_technology = { ger_heavy_fighter_1944 = 1 }
+				}
+				else_if = {
+					limit = { OR = { has_tech = ger_heavy_fighter_1940 has_tech = heavy_fighter_1940 } }
+					set_technology = { ger_heavy_fighter_1942 = 1 }
+				}
+				else_if = {
+					limit = { OR = { has_tech = ger_heavy_fighter_1938 has_tech = heavy_fighter_1938 } }
+					set_technology = { ger_heavy_fighter_1940 = 1 }
+				}
+				else_if = {
+					limit = { OR = { has_tech = ger_heavy_fighter_1936 has_tech = heavy_fighter_1936 } }
+					set_technology = { ger_heavy_fighter_1938 = 1 }
+				}
+				else = {
+					set_technology = { ger_heavy_fighter_1936 = 1 }
+				}
 			}
 			custom_effect_tooltip = GER_kammhuber_line_tt
 			hidden_effect = {
