@@ -1,0 +1,938 @@
+JAP_pick_coast_destination = {
+	set_temp_variable = { JAP_this_distance = distance_to@PREV }
+	if = {
+		limit = {
+			check_variable = { JAP_this_distance < JAP_best_distance }
+		}
+		set_temp_variable = { JAP_best_distance = JAP_this_distance }
+		save_event_target_as = JAP_coast_destination
+	}
+}
+
+JAP_move_factory_to_coast = {
+	set_temp_variable = { JAP_best_distance = 100000 }
+	every_state = {
+		limit = {
+			JAP_can_receive_moved_factories = yes
+			is_controlled_by = JAP
+		}
+		JAP_pick_coast_destination = yes
+	}
+	if = {
+		limit = {
+			NOT = {
+				check_variable = { JAP_best_distance < 100000 }
+			}
+		}
+		every_state = {
+			limit = {
+				JAP_can_receive_moved_factories = yes
+			}
+			JAP_pick_coast_destination = yes
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_best_distance < 100000 }
+		}
+		if = {
+			limit = {
+				arms_factory > 0
+			}
+			remove_building = {
+				type = arms_factory
+				level = 1
+			}
+			add_to_variable = { JAP_mils_moved_from_here = 1 }
+			event_target:JAP_coast_destination = {
+				add_to_variable = { JAP_moved_mils_here = 1 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		else = {
+			remove_building = {
+				type = industrial_complex
+				level = 1
+			}
+			event_target:JAP_coast_destination = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		add_resistance_target = 2
+		add_resistance = 2
+		set_temp_variable = { JAP_steel_here = resource@steel }
+		if = {
+			limit = {
+				check_variable = { JAP_steel_here > 1.9 }
+			}
+			add_resource = {
+				type = steel
+				amount = -2
+			}
+		}
+		event_target:JAP_coast_destination = {
+			add_to_variable = { JAP_moved_factories_here = 1 }
+			add_resource = {
+				type = steel
+				amount = 4
+			}
+		}
+	}
+}
+
+JAP_stop_moving_factories_from_state = {
+	clr_state_flag = JAP_plunder_state_flag
+	clear_variable = JAP_factory_move_weeks
+}
+
+JAP_run_factory_moves = {
+	every_state = {
+		limit = {
+			has_state_flag = JAP_raid_target_flag
+			JAP_can_move_factories_from_state = yes
+		}
+		JAP_move_factory_to_coast = yes
+	}
+	every_state = {
+		limit = {
+			has_state_flag = JAP_plunder_state_flag
+		}
+		if = {
+			limit = {
+				JAP_can_move_factories_from_state = yes
+			}
+			add_to_variable = { JAP_factory_move_weeks = 1 }
+			if = {
+				limit = {
+					check_variable = { JAP_factory_move_weeks > 2 }
+				}
+				set_variable = { JAP_factory_move_weeks = 0 }
+				JAP_move_factory_to_coast = yes
+			}
+		}
+		else = {
+			JAP_stop_moving_factories_from_state = yes
+		}
+	}
+}
+
+JAP_update_coast_room = {
+	set_temp_variable = { JAP_room_now = 0 }
+	every_state = {
+		limit = {
+			JAP_can_receive_moved_factories = yes
+		}
+		add_to_temp_variable = { JAP_room_now = 4 }
+		subtract_from_temp_variable = { JAP_room_now = JAP_moved_factories_here }
+	}
+	set_variable = { JAP_coast_room = JAP_room_now }
+}
+
+MFU_add_factory = {
+	add_building_construction = {
+		type = industrial_complex
+		level = 1
+		instant_build = yes
+	}
+}
+
+MFU_add_mil = {
+	add_building_construction = {
+		type = arms_factory
+		level = 1
+		instant_build = yes
+	}
+}
+
+MFU_spread_chinese_industry = {
+	605 = {
+		add_building_construction = {
+			type = arms_factory
+			level = 2
+			instant_build = yes
+		}
+		add_building_construction = {
+			type = industrial_complex
+			level = 2
+			instant_build = yes
+		}
+	}
+	325 = {
+		MFU_add_mil = yes
+		MFU_add_factory = yes
+	}
+	599 = { MFU_add_mil = yes }
+	600 = { MFU_add_mil = yes }
+	620 = { MFU_add_factory = yes }
+	603 = { MFU_add_factory = yes }
+	748 = { MFU_add_factory = yes }
+	283 = { MFU_add_factory = yes }
+	598 = {
+		remove_building = { type = arms_factory level = 1 }
+		remove_building = { type = industrial_complex level = 2 }
+	}
+	606 = {
+		remove_building = { type = arms_factory level = 1 }
+		remove_building = { type = industrial_complex level = 2 }
+	}
+	613 = {
+		remove_building = { type = arms_factory level = 1 }
+		remove_building = { type = industrial_complex level = 1 }
+	}
+	608 = {
+		remove_building = { type = arms_factory level = 1 }
+		remove_building = { type = industrial_complex level = 1 }
+	}
+	607 = {
+		remove_building = { type = arms_factory level = 1 }
+		remove_building = { type = industrial_complex level = 1 }
+	}
+}
+
+CHI_set_evacuation_total = {
+	set_variable = { CHI_evacuation_total = building_level@arms_factory }
+	add_to_variable = { CHI_evacuation_total = building_level@industrial_complex }
+}
+
+CHI_start_industrial_evacuation = {
+	if = {
+		limit = {
+			MFU_is_normal_china_war = yes
+		}
+		hidden_effect = {
+			608 = {
+				CHI_set_evacuation_total = yes
+				set_variable = { CHI_evacuated_factories = 2 }
+			}
+			614 = { CHI_set_evacuation_total = yes }
+			597 = { CHI_set_evacuation_total = yes }
+			607 = { CHI_set_evacuation_total = yes }
+			598 = { CHI_set_evacuation_total = yes }
+			613 = { CHI_set_evacuation_total = yes }
+			840 = { CHI_set_evacuation_total = yes }
+			606 = { CHI_set_evacuation_total = yes }
+		}
+		set_country_flag = { flag = CHI_counter_offensive_cooldown_flag value = 1 days = 180 }
+		country_event = { id = mfu_asia.1 }
+		country_event = { id = mfu_asia.7 hours = 1 }
+		JAP = { country_event = { id = mfu_asia.6 hours = 1 } }
+	}
+}
+
+CHI_count_evacuated_factory = {
+	if = {
+		limit = {
+			MFU_is_normal_china_war = yes
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_variable = CHI_evacuation_total
+				}
+			}
+			CHI_set_evacuation_total = yes
+		}
+		add_to_variable = { CHI_evacuated_factories = 1 }
+		set_temp_variable = { CHI_evacuation_limit = CHI_evacuation_total }
+		if = {
+			limit = {
+				OR = {
+					state = 598
+					state = 613
+					state = 840
+				}
+				CHI = { has_country_flag = CHI_stand_at_shanghai_flag }
+			}
+			multiply_temp_variable = { CHI_evacuation_limit = 0.33 }
+		}
+		else_if = {
+			limit = {
+				NOT = {
+					AND = {
+						OR = {
+							state = 598
+							state = 613
+							state = 840
+						}
+						CHI = { has_country_flag = CHI_pull_back_from_shanghai_flag }
+					}
+				}
+			}
+			multiply_temp_variable = { CHI_evacuation_limit = 0.66 }
+		}
+		if = {
+			limit = {
+				NOT = {
+					check_variable = { CHI_evacuated_factories < CHI_evacuation_limit }
+				}
+			}
+			set_state_flag = already_evaced
+		}
+	}
+}
+
+JAP_remove_overstretch_spirits = {
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_0 }
+		remove_ideas = JAP_overreaching_administration_0
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_1 }
+		remove_ideas = JAP_overreaching_administration_1
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_2 }
+		remove_ideas = JAP_overreaching_administration_2
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_3 }
+		remove_ideas = JAP_overreaching_administration_3
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_4 }
+		remove_ideas = JAP_overreaching_administration_4
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_5 }
+		remove_ideas = JAP_overreaching_administration_5
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_6 }
+		remove_ideas = JAP_overreaching_administration_6
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_7 }
+		remove_ideas = JAP_overreaching_administration_7
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_8 }
+		remove_ideas = JAP_overreaching_administration_8
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_9 }
+		remove_ideas = JAP_overreaching_administration_9
+	}
+	if = {
+		limit = { has_idea = JAP_overreaching_administration_10 }
+		remove_ideas = JAP_overreaching_administration_10
+	}
+}
+
+JAP_set_overstretch_spirit = {
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 1 }
+			NOT = { has_idea = JAP_overreaching_administration_1 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_1
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 2 }
+			NOT = { has_idea = JAP_overreaching_administration_2 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_2
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 3 }
+			NOT = { has_idea = JAP_overreaching_administration_3 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_3
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 4 }
+			NOT = { has_idea = JAP_overreaching_administration_4 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_4
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 5 }
+			NOT = { has_idea = JAP_overreaching_administration_5 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_5
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 6 }
+			NOT = { has_idea = JAP_overreaching_administration_6 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_6
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 7 }
+			NOT = { has_idea = JAP_overreaching_administration_7 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_7
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 8 }
+			NOT = { has_idea = JAP_overreaching_administration_8 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_8
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 9 }
+			NOT = { has_idea = JAP_overreaching_administration_9 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_9
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 10 }
+			NOT = { has_idea = JAP_overreaching_administration_10 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_10
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level = 0 }
+			check_variable = { JAP_china_overstretch_points > 0 }
+			NOT = { has_idea = JAP_overreaching_administration_0 }
+		}
+		JAP_remove_overstretch_spirits = yes
+		add_ideas = JAP_overreaching_administration_0
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_points < 1 }
+		}
+		JAP_remove_overstretch_spirits = yes
+	}
+}
+
+JAP_update_china_overstretch = {
+	set_temp_variable = { JAP_points_now = 0 }
+	every_state = {
+		limit = {
+			JAP_is_middle_china_state = yes
+			JAP_side_holds_state = yes
+			NOT = { has_state_flag = JAP_raid_target_flag }
+		}
+		add_to_temp_variable = { JAP_points_now = 2 }
+	}
+	every_state = {
+		limit = {
+			JAP_is_inland_china_state = yes
+			JAP_side_holds_state = yes
+			NOT = { has_state_flag = JAP_raid_target_flag }
+		}
+		add_to_temp_variable = { JAP_points_now = 3 }
+	}
+	set_variable = { JAP_china_overstretch_points = JAP_points_now }
+
+	set_variable = { JAP_china_overstretch_free = 6 }
+	if = {
+		limit = { has_country_flag = JAP_march_on_chongqing_flag }
+		set_variable = { JAP_china_overstretch_free = 0 }
+	}
+	else_if = {
+		limit = { has_country_flag = JAP_dug_in_at_wuhan_flag }
+		set_variable = { JAP_china_overstretch_free = 9 }
+	}
+
+	set_temp_variable = { JAP_level_now = JAP_china_overstretch_points }
+	subtract_from_temp_variable = { JAP_level_now = JAP_china_overstretch_free }
+	add_to_temp_variable = { JAP_level_now = 1 }
+	divide_temp_variable = { JAP_level_now = 3 }
+	round_temp_variable = JAP_level_now
+	clamp_temp_variable = { var = JAP_level_now min = 0 max = 10 }
+	set_variable = { JAP_china_overstretch_level = JAP_level_now }
+
+	set_variable = { JAP_china_overstretch_next = JAP_china_overstretch_level }
+	multiply_variable = { JAP_china_overstretch_next = 3 }
+	add_to_variable = { JAP_china_overstretch_next = 1 }
+	add_to_variable = { JAP_china_overstretch_next = JAP_china_overstretch_free }
+
+	JAP_set_overstretch_spirit = yes
+
+	if = {
+		limit = {
+			check_variable = { JAP_china_overstretch_level > 2 }
+		}
+		set_country_flag = { flag = JAP_was_overstretched_flag value = 1 days = 120 }
+		if = {
+			limit = { has_country_flag = JAP_deadlock_flag }
+			JAP_break_deadlock = yes
+		}
+	}
+}
+
+JAP_set_raid_loot = {
+	set_variable = { JAP_loot_steel = resource@steel }
+	multiply_variable = { JAP_loot_steel = 0.5 }
+	round_variable = JAP_loot_steel
+	clamp_variable = { var = JAP_loot_steel min = 0 max = 50 }
+	set_variable = { JAP_loot_aluminium = resource@aluminium }
+	multiply_variable = { JAP_loot_aluminium = 0.5 }
+	round_variable = JAP_loot_aluminium
+	clamp_variable = { var = JAP_loot_aluminium min = 0 max = 50 }
+	set_variable = { JAP_loot_tungsten = resource@tungsten }
+	multiply_variable = { JAP_loot_tungsten = 0.5 }
+	round_variable = JAP_loot_tungsten
+	clamp_variable = { var = JAP_loot_tungsten min = 0 max = 50 }
+	set_variable = { JAP_loot_chromium = resource@chromium }
+	multiply_variable = { JAP_loot_chromium = 0.5 }
+	round_variable = JAP_loot_chromium
+	clamp_variable = { var = JAP_loot_chromium min = 0 max = 50 }
+	set_variable = { JAP_loot_oil = resource@oil }
+	multiply_variable = { JAP_loot_oil = 0.5 }
+	round_variable = JAP_loot_oil
+	clamp_variable = { var = JAP_loot_oil min = 0 max = 50 }
+}
+
+JAP_take_raid_loot = {
+	JAP = {
+		capital_scope = {
+			set_temp_variable = { JAP_steel_before = resource@steel }
+			add_resource = {
+				type = steel
+				amount = 10
+			}
+			set_temp_variable = { JAP_capital_output = resource@steel }
+			add_resource = {
+				type = steel
+				amount = -10
+			}
+		}
+	}
+	subtract_from_temp_variable = { JAP_capital_output = JAP_steel_before }
+	divide_temp_variable = { JAP_capital_output = 10 }
+	clamp_temp_variable = { var = JAP_capital_output min = 1 max = 10 }
+	if = {
+		limit = {
+			check_variable = { JAP_loot_steel > 0 }
+		}
+		set_variable = { JAP.JAP_loot_steel = JAP_loot_steel }
+		divide_variable = { JAP.JAP_loot_steel = JAP_capital_output }
+		JAP = {
+			capital_scope = {
+				add_resource = {
+					type = steel
+					amount = JAP.JAP_loot_steel
+					days = 180
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_loot_aluminium > 0 }
+		}
+		set_variable = { JAP.JAP_loot_aluminium = JAP_loot_aluminium }
+		divide_variable = { JAP.JAP_loot_aluminium = JAP_capital_output }
+		JAP = {
+			capital_scope = {
+				add_resource = {
+					type = aluminium
+					amount = JAP.JAP_loot_aluminium
+					days = 180
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_loot_tungsten > 0 }
+		}
+		set_variable = { JAP.JAP_loot_tungsten = JAP_loot_tungsten }
+		divide_variable = { JAP.JAP_loot_tungsten = JAP_capital_output }
+		JAP = {
+			capital_scope = {
+				add_resource = {
+					type = tungsten
+					amount = JAP.JAP_loot_tungsten
+					days = 180
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_loot_chromium > 0 }
+		}
+		set_variable = { JAP.JAP_loot_chromium = JAP_loot_chromium }
+		divide_variable = { JAP.JAP_loot_chromium = JAP_capital_output }
+		JAP = {
+			capital_scope = {
+				add_resource = {
+					type = chromium
+					amount = JAP.JAP_loot_chromium
+					days = 180
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { JAP_loot_oil > 0 }
+		}
+		set_variable = { JAP.JAP_loot_oil = JAP_loot_oil }
+		divide_variable = { JAP.JAP_loot_oil = JAP_capital_output }
+		JAP = {
+			capital_scope = {
+				add_resource = {
+					type = oil
+					amount = JAP.JAP_loot_oil
+					days = 180
+				}
+			}
+		}
+	}
+}
+
+JAP_finish_raid = {
+	clr_state_flag = JAP_raid_target_flag
+	set_state_flag = { flag = JAP_recently_raided_flag value = 1 days = 365 }
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = JAP_raid scope = JAP }
+		}
+		remove_dynamic_modifier = { modifier = JAP_raid scope = JAP }
+	}
+	JAP_update_deadlock_in_state = yes
+	JAP = {
+		clr_country_flag = JAP_raid_running_flag
+		set_country_flag = { flag = JAP_raid_cooldown_flag value = 1 days = 60 }
+		JAP_update_china_overstretch = yes
+	}
+}
+
+JAP_leave_raided_state = {
+	JAP_take_raid_loot = yes
+	if = {
+		limit = {
+			is_owned_by = PRC
+		}
+		transfer_state_to = PRC
+	}
+	else = {
+		transfer_state_to = CHI
+	}
+	JAP_finish_raid = yes
+}
+
+JAP_raid_time_is_up = {
+	if = {
+		limit = {
+			has_state_flag = JAP_raid_target_flag
+			JAP_side_holds_state = no
+			JAP = { has_war_with = CHI }
+		}
+		if = {
+			limit = {
+				state = 602
+			}
+			add_to_variable = { CHI_changsha_defence = 0.05 }
+			clamp_variable = { var = CHI_changsha_defence min = 0 max = 0.15 }
+			if = {
+				limit = {
+					NOT = {
+						has_dynamic_modifier = { modifier = CHI_defence_of_changsha }
+					}
+				}
+				add_dynamic_modifier = { modifier = CHI_defence_of_changsha }
+			}
+		}
+		save_event_target_as = JAP_failed_raid_state
+		CHI = {
+			country_event = { id = mfu_asia.3 }
+		}
+	}
+	if = {
+		limit = {
+			has_state_flag = JAP_raid_target_flag
+		}
+		JAP_finish_raid = yes
+	}
+}
+
+JAP_update_deadlock_in_state = {
+	if = {
+		limit = {
+			JAP_is_deadlock_state = yes
+			JAP = { has_country_flag = JAP_deadlock_flag }
+			NOT = {
+				has_state_flag = JAP_raid_target_flag
+				has_state_flag = CHI_counter_target_flag
+				has_state_flag = JAP_deadlocked_state_flag
+			}
+		}
+		set_state_flag = JAP_deadlocked_state_flag
+		remove_province_modifier = {
+			static_modifiers = { china_speed }
+			province = {
+				all_provinces = yes
+			}
+		}
+		add_province_modifier = {
+			static_modifiers = { MFU_china_deadlock }
+			province = {
+				all_provinces = yes
+			}
+		}
+		add_dynamic_modifier = { modifier = JAP_china_deadlock }
+	}
+	else_if = {
+		limit = {
+			has_state_flag = JAP_deadlocked_state_flag
+			OR = {
+				has_state_flag = JAP_raid_target_flag
+				has_state_flag = CHI_counter_target_flag
+				JAP = {
+					NOT = { has_country_flag = JAP_deadlock_flag }
+				}
+			}
+		}
+		clr_state_flag = JAP_deadlocked_state_flag
+		remove_province_modifier = {
+			static_modifiers = { MFU_china_deadlock }
+			province = {
+				all_provinces = yes
+			}
+		}
+		add_province_modifier = {
+			static_modifiers = { china_speed }
+			province = {
+				all_provinces = yes
+			}
+		}
+		remove_dynamic_modifier = { modifier = JAP_china_deadlock }
+	}
+}
+
+JAP_start_deadlock = {
+	JAP = { set_country_flag = JAP_deadlock_flag }
+	every_state = {
+		limit = { JAP_is_deadlock_state = yes }
+		JAP_update_deadlock_in_state = yes
+	}
+	671 = {
+		add_province_modifier = {
+			static_modifiers = { MFU_china_deadlock }
+			province = {
+				id = 7093
+				id = 9948
+				id = 12065
+				id = 7518
+				id = 12008
+				id = 12319
+				id = 4529
+				id = 10075
+				id = 1073
+				id = 7015
+				id = 1157
+			}
+		}
+	}
+	670 = {
+		add_province_modifier = {
+			static_modifiers = { MFU_china_deadlock }
+			province = {
+				id = 12392
+				id = 12433
+			}
+		}
+	}
+}
+
+JAP_finish_deadlock = {
+	if = {
+		limit = {
+			JAP = { has_country_flag = JAP_deadlock_flag }
+		}
+		JAP = { clr_country_flag = JAP_deadlock_flag }
+		clr_global_flag = JAP_did_freeze_frontlines_flag
+		every_state = {
+			limit = { JAP_is_deadlock_state = yes }
+			JAP_update_deadlock_in_state = yes
+		}
+		671 = {
+			remove_province_modifier = {
+				static_modifiers = { MFU_china_deadlock }
+				province = {
+					id = 7093
+					id = 9948
+					id = 12065
+					id = 7518
+					id = 12008
+					id = 12319
+					id = 4529
+					id = 10075
+					id = 1073
+					id = 7015
+					id = 1157
+				}
+			}
+		}
+		670 = {
+			remove_province_modifier = {
+				static_modifiers = { MFU_china_deadlock }
+				province = {
+					id = 12392
+					id = 12433
+				}
+			}
+		}
+		if = {
+			limit = {
+				JAP = { has_war_with = USA }
+			}
+			every_state = {
+				limit = {
+					is_core_of = CHI
+					NOT = {
+						state = 745
+						state = 524
+						is_core_of = MAN
+					}
+				}
+				remove_province_modifier = {
+					static_modifiers = { china_speed }
+					province = {
+						all_provinces = yes
+					}
+				}
+				add_province_modifier = {
+					static_modifiers = { china_speed2 }
+					province = {
+						all_provinces = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+JAP_break_deadlock = {
+	JAP_finish_deadlock = yes
+	JAP = {
+		if = {
+			limit = { has_idea = JAP_freeze_front_idea }
+			remove_ideas = JAP_freeze_front_idea
+		}
+		country_event = { id = mfu_asia.8 }
+	}
+	CHI = { country_event = { id = mfu_asia.8 } }
+}
+
+CHI_start_counter_offensive = {
+	set_state_flag = CHI_counter_target_flag
+	set_variable = { CHI_counter_attack_bonus = JAP.JAP_china_overstretch_level }
+	multiply_variable = { CHI_counter_attack_bonus = 0.02 }
+	add_to_variable = { CHI_counter_attack_bonus = 0.1 }
+	set_variable = { CHI.CHI_counter_attack_bonus = CHI_counter_attack_bonus }
+	add_dynamic_modifier = { modifier = CHI_counter_offensive scope = CHI days = 60 }
+	JAP_update_deadlock_in_state = yes
+}
+
+CHI_finish_counter_offensive = {
+	if = {
+		limit = {
+			has_state_flag = CHI_counter_target_flag
+		}
+		clr_state_flag = CHI_counter_target_flag
+		if = {
+			limit = {
+				has_dynamic_modifier = { modifier = CHI_counter_offensive scope = CHI }
+			}
+			remove_dynamic_modifier = { modifier = CHI_counter_offensive scope = CHI }
+		}
+		JAP_update_deadlock_in_state = yes
+	}
+}
+
+CHI_return_one_mil = {
+	if = {
+		limit = {
+			JAP_is_chinese_coast_state = no
+			check_variable = { JAP_mils_moved_from_here > 0 }
+			any_state = { JAP_coast_state_has_moved_mil = yes }
+		}
+		add_to_variable = { JAP_mils_moved_from_here = -1 }
+		random_state = {
+			limit = { JAP_coast_state_has_moved_mil = yes }
+			add_to_variable = { JAP_moved_mils_here = -1 }
+			add_to_variable = { JAP_moved_factories_here = -1 }
+			remove_building = {
+				type = arms_factory
+				level = 1
+			}
+		}
+		CHI = {
+			add_offsite_building = { type = arms_factory level = 1 }
+			add_to_variable = { CHI_returned_mils = 1 }
+		}
+	}
+}
+
+CHI_take_state_back = {
+	if = {
+		limit = {
+			JAP_is_chinese_coast_state = yes
+		}
+		set_variable = { JAP_moved_mils_here = 0 }
+		set_variable = { JAP_moved_factories_here = 0 }
+	}
+	if = {
+		limit = {
+			OR = {
+				has_state_flag = CHI_counter_target_flag
+				CHI = { has_idea = CHI_counter_attack }
+			}
+		}
+		save_event_target_as = CHI_retaken_state
+		CHI = { set_variable = { CHI_returned_mils = 0 } }
+		CHI_return_one_mil = yes
+		CHI_return_one_mil = yes
+		CHI_return_one_mil = yes
+		if = {
+			limit = {
+				has_state_flag = CHI_counter_target_flag
+			}
+			set_state_flag = { flag = CHI_recently_retaken_flag value = 1 days = 365 }
+			CHI_finish_counter_offensive = yes
+			CHI = {
+				set_country_flag = CHI_won_counter_offensive_flag
+				country_event = { id = mfu_asia.4 }
+			}
+		}
+		else_if = {
+			limit = {
+				CHI = { check_variable = { CHI_returned_mils > 0 } }
+			}
+			CHI = { country_event = { id = mfu_asia.4 } }
+		}
+		if = {
+			limit = {
+				CHI = { check_variable = { CHI_returned_mils > 0 } }
+			}
+			JAP = { country_event = { id = mfu_asia.5 } }
+		}
+	}
+}

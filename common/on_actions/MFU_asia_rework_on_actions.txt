@@ -1,0 +1,87 @@
+on_actions = {
+	on_startup = {
+		effect = {
+			CHI = {
+				if = {
+					limit = {
+						MFU_is_normal_china_war = yes
+					}
+					MFU_spread_chinese_industry = yes
+					set_variable = { global.MFU_tora_days = 120 }
+				}
+			}
+		}
+	}
+
+	on_weekly_JAP = {
+		effect = {
+			if = {
+				limit = {
+					MFU_is_normal_china_war = yes
+				}
+				JAP_run_factory_moves = yes
+				JAP_update_coast_room = yes
+				JAP_update_china_overstretch = yes
+			}
+		}
+	}
+
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					FROM.FROM = {
+						OR = {
+							JAP_is_middle_china_state = yes
+							JAP_is_inland_china_state = yes
+						}
+					}
+					MFU_is_normal_china_war = yes
+				}
+				JAP = {
+					JAP_update_china_overstretch = yes
+					if = {
+						limit = {
+							has_war_with = CHI
+							620 = { JAP_side_holds_state = yes }
+							NOT = { has_country_flag = JAP_wuhan_decision_flag }
+						}
+						set_country_flag = JAP_wuhan_decision_flag
+						country_event = { id = mfu_asia.2 }
+					}
+				}
+			}
+			if = {
+				limit = {
+					ROOT = {
+						OR = {
+							tag = CHI
+							tag = PRC
+						}
+					}
+					FROM = {
+						OR = {
+							tag = JAP
+							tag = MAN
+							tag = RCC
+						}
+					}
+					MFU_is_normal_china_war = yes
+				}
+				FROM.FROM = { CHI_take_state_back = yes }
+			}
+			if = {
+				limit = {
+					FROM.FROM = {
+						OR = {
+							JAP_is_deadlock_state = yes
+							JAP_is_inland_china_state = yes
+						}
+					}
+					MFU_is_normal_china_war = yes
+				}
+				JAP = { JAP_update_coast_room = yes }
+			}
+		}
+	}
+}

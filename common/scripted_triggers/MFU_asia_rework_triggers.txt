@@ -1,0 +1,215 @@
+MFU_is_normal_china_war = {
+	282 = {
+		NOT = {
+			has_state_flag = no_china_war_state_flag
+			has_state_flag = no_partial_china_war_state_flag
+		}
+	}
+}
+
+USA_council_is_formed = {
+	if = {
+		limit = { MFU_is_normal_china_war = yes }
+		custom_trigger_tooltip = {
+			tooltip = USA_council_is_formed_tt
+			has_country_flag = USA_council_nat_def_formed_flag
+		}
+	}
+	else = {
+		has_country_flag = USA_council_nat_def_formed_flag
+	}
+}
+
+USA_production_office_is_formed = {
+	if = {
+		limit = { MFU_is_normal_china_war = yes }
+		custom_trigger_tooltip = {
+			tooltip = USA_production_office_is_formed_tt
+			has_country_flag = USA_office_of_production_formed_flag
+		}
+	}
+	else = {
+		has_country_flag = USA_office_of_production_formed_flag
+	}
+}
+
+USA_mediation_board_is_formed = {
+	if = {
+		limit = { MFU_is_normal_china_war = yes }
+		custom_trigger_tooltip = {
+			tooltip = USA_mediation_board_is_formed_tt
+			has_country_flag = USA_national_defense_mediation_formed_flag
+		}
+	}
+	else = {
+		has_country_flag = USA_national_defense_mediation_formed_flag
+	}
+}
+
+USA_next_rearmament_step_is_due = {
+	OR = {
+		MFU_is_normal_china_war = no
+		AND = {
+			NOT = { has_country_flag = second_rearm_flag }
+			date > 1940.5.28
+		}
+		AND = {
+			has_country_flag = second_rearm_flag
+			NOT = { has_country_flag = third_rearm_flag }
+			date > 1941.1.7
+		}
+		AND = {
+			has_country_flag = third_rearm_flag
+			date > 1941.3.19
+		}
+	}
+}
+
+JAP_side_holds_state = {
+	OR = {
+		is_controlled_by = JAP
+		is_controlled_by = MAN
+		is_controlled_by = RCC
+	}
+}
+
+JAP_is_chinese_coast_state = {
+	OR = {
+		state = 591
+		state = 592
+		state = 593
+		state = 594
+		state = 595
+		state = 596
+		state = 597
+		state = 598
+		state = 608
+		state = 613
+		state = 614
+		state = 840
+	}
+}
+
+JAP_can_receive_moved_factories = {
+	JAP_is_chinese_coast_state = yes
+	JAP_side_holds_state = yes
+	arms_factory < 20
+	industrial_complex < 20
+	check_variable = { JAP_moved_factories_here < 4 }
+}
+
+JAP_can_move_factories_from_state = {
+	is_core_of = CHI
+	JAP_side_holds_state = yes
+	JAP_is_chinese_coast_state = no
+	NOT = {
+		state = 524
+		state = 609
+		state = 745
+		state = 839
+		is_core_of = MAN
+		is_core_of = RCC
+	}
+	OR = {
+		arms_factory > 0
+		industrial_complex > 0
+	}
+}
+
+JAP_can_raid_state = {
+	OR = {
+		JAP_is_middle_china_state = yes
+		JAP_is_inland_china_state = yes
+	}
+	JAP_side_holds_state = no
+	NOT = {
+		has_state_flag = JAP_recently_raided_flag
+	}
+	any_neighbor_state = {
+		JAP_side_holds_state = yes
+	}
+	CONTROLLER = {
+		has_war_with = JAP
+	}
+	OR = {
+		JAP_is_middle_china_state = yes
+		JAP = {
+			NOT = {
+				has_country_flag = JAP_no_deep_raids_flag
+			}
+		}
+	}
+}
+
+JAP_side_holds_chinese_coast = {
+	OR = {
+		591 = { JAP_can_receive_moved_factories = yes }
+		592 = { JAP_can_receive_moved_factories = yes }
+		593 = { JAP_can_receive_moved_factories = yes }
+		594 = { JAP_can_receive_moved_factories = yes }
+		595 = { JAP_can_receive_moved_factories = yes }
+		596 = { JAP_can_receive_moved_factories = yes }
+		597 = { JAP_can_receive_moved_factories = yes }
+		598 = { JAP_can_receive_moved_factories = yes }
+		608 = { JAP_can_receive_moved_factories = yes }
+		613 = { JAP_can_receive_moved_factories = yes }
+		614 = { JAP_can_receive_moved_factories = yes }
+		840 = { JAP_can_receive_moved_factories = yes }
+	}
+}
+
+JAP_is_north_china_state = {
+	OR = {
+		state = 606
+		state = 607
+		state = 615
+		state = 621
+		state = 749
+	}
+}
+
+JAP_is_deadlock_state = {
+	OR = {
+		JAP_is_chinese_coast_state = yes
+		JAP_is_north_china_state = yes
+		JAP_is_middle_china_state = yes
+	}
+}
+
+JAP_is_ready_for_deadlock = {
+	custom_trigger_tooltip = {
+		tooltip = JAP_deadlock_needs_tt
+		check_variable = { JAP_china_overstretch_level < 3 }
+		NOT = { has_country_flag = JAP_was_overstretched_flag }
+	}
+}
+
+JAP_coast_state_has_moved_mil = {
+	JAP_is_chinese_coast_state = yes
+	JAP_side_holds_state = yes
+	arms_factory > 0
+	check_variable = { JAP_moved_mils_here > 0 }
+}
+
+CHI_side_holds_state = {
+	OR = {
+		is_controlled_by = CHI
+		is_controlled_by = PRC
+	}
+}
+
+CHI_can_counter_attack_state = {
+	OR = {
+		JAP_is_chinese_coast_state = yes
+		JAP_is_north_china_state = yes
+		JAP_is_middle_china_state = yes
+		JAP_is_inland_china_state = yes
+	}
+	JAP_side_holds_state = yes
+	NOT = {
+		has_state_flag = CHI_recently_retaken_flag
+	}
+	any_neighbor_state = {
+		CHI_side_holds_state = yes
+	}
+}

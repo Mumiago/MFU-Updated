@@ -1205,6 +1205,10 @@ focus_tree = {
 					date > 1941.1.1
 				}
 			}
+			else_if = {
+				limit = { MFU_is_normal_china_war = yes }
+				date > 1941.12.1
+			}
 			else = {
 				date > 1941.1.1
 			}
@@ -4606,6 +4610,10 @@ focus_tree = {
 			#custom_effect_tooltip = generic_skip_one_line_tt
 			#custom_effect_tooltip = JAP_increase_amount_of_occupied_states_tt
 			custom_effect_tooltip = JAP_pacification_tt
+			if = {
+				limit = { MFU_is_normal_china_war = yes }
+				custom_effect_tooltip = JAP_unlocks_raids_tt
+			}
 		}
 
 	}
@@ -4632,9 +4640,16 @@ focus_tree = {
 				has_war_with = USA
 				
 			}
-			OR = {
-				date > 1940.8.1
-				casualties > 800000
+			if = {
+				limit = { MFU_is_normal_china_war = yes }
+				date > 1941.9.1
+				JAP_is_ready_for_deadlock = yes
+			}
+			else = {
+				OR = {
+					date > 1940.8.1
+					casualties > 800000
+				}
 			}
 			CHI = {
 				surrender_progress < 0.65
@@ -4663,6 +4678,7 @@ focus_tree = {
 							state = 671
 							is_core_of = CHI
 						}
+						MFU_is_normal_china_war = no
 						NOT = {
 							state = 745
 							state = 524
@@ -4678,6 +4694,7 @@ focus_tree = {
 					limit = {
 					
 						is_core_of = CHI
+						MFU_is_normal_china_war = no
 						
 						
 						NOT = {
@@ -4702,39 +4719,51 @@ focus_tree = {
 						}
 					}
 				}
-				671 = {
-					add_province_modifier = {
-						static_modifiers = { china_speed3 }
-						province = {
-							id = 7093
-							id = 9948
-							id = 12065
-							id = 7518
-							id = 12008
-							id = 12319
-							id = 4529
-							id = 10075
-							id = 1073
-							id = 7015
-							id = 1157
-		
-						}
-					}
-
+				if = {
+					limit = { MFU_is_normal_china_war = yes }
+					JAP_start_deadlock = yes
 				}
-				670 = {
-					add_province_modifier = {
-						static_modifiers = { china_speed3 }
-						province = {
-							id = 12392
-							id = 12433
+				else = {
+					671 = {
+						add_province_modifier = {
+							static_modifiers = { china_speed3 }
+							province = {
+								id = 7093
+								id = 9948
+								id = 12065
+								id = 7518
+								id = 12008
+								id = 12319
+								id = 4529
+								id = 10075
+								id = 1073
+								id = 7015
+								id = 1157
 		
+							}
 						}
-					}
 
+					}
+					670 = {
+						add_province_modifier = {
+							static_modifiers = { china_speed3 }
+							province = {
+								id = 12392
+								id = 12433
+		
+							}
+						}
+
+					}
 				}
 			}
-			custom_effect_tooltip = JAP_freeze_the_front_tt
+			if = {
+				limit = { MFU_is_normal_china_war = yes }
+				custom_effect_tooltip = JAP_deadlock_focus_tt
+			}
+			else = {
+				custom_effect_tooltip = JAP_freeze_the_front_tt
+			}
 			
 		}
 
