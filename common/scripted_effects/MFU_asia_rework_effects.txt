@@ -199,6 +199,24 @@ MFU_spread_chinese_industry = {
 	}
 }
 
+MFU_close_factions = {
+	JAP = { set_rule = { can_join_factions = no } }
+	CHI = { set_rule = { can_join_factions = no } }
+	PRC = { set_rule = { can_join_factions = no } }
+}
+
+MFU_open_factions = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = MFU_factions_open_flag }
+		}
+		set_global_flag = MFU_factions_open_flag
+		JAP = { set_rule = { can_join_factions = yes } }
+		CHI = { set_rule = { can_join_factions = yes } }
+		PRC = { set_rule = { can_join_factions = yes } }
+	}
+}
+
 CHI_set_evacuation_total = {
 	set_variable = { CHI_evacuation_total = building_level@arms_factory }
 	add_to_variable = { CHI_evacuation_total = building_level@industrial_complex }
@@ -431,7 +449,7 @@ JAP_update_china_overstretch = {
 	every_state = {
 		limit = {
 			JAP_is_middle_china_state = yes
-			JAP_side_holds_state = yes
+			JAP_or_ally_holds_state = yes
 			NOT = { has_state_flag = JAP_raid_target_flag }
 		}
 		add_to_temp_variable = { JAP_points_now = 2 }
@@ -439,7 +457,7 @@ JAP_update_china_overstretch = {
 	every_state = {
 		limit = {
 			JAP_is_inland_china_state = yes
-			JAP_side_holds_state = yes
+			JAP_or_ally_holds_state = yes
 			NOT = { has_state_flag = JAP_raid_target_flag }
 		}
 		add_to_temp_variable = { JAP_points_now = 3 }
@@ -448,6 +466,10 @@ JAP_update_china_overstretch = {
 
 	set_variable = { JAP_china_overstretch_free = 6 }
 	if = {
+		limit = { has_country_flag = JAP_took_chongqing_flag }
+		set_variable = { JAP_china_overstretch_free = 12 }
+	}
+	else_if = {
 		limit = { has_country_flag = JAP_march_on_chongqing_flag }
 		set_variable = { JAP_china_overstretch_free = 0 }
 	}
@@ -641,7 +663,7 @@ JAP_raid_time_is_up = {
 	if = {
 		limit = {
 			has_state_flag = JAP_raid_target_flag
-			JAP_side_holds_state = no
+			JAP_or_ally_holds_state = no
 			JAP = { has_war_with = CHI }
 		}
 		if = {

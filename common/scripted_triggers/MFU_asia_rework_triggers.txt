@@ -73,6 +73,15 @@ JAP_side_holds_state = {
 	}
 }
 
+JAP_or_ally_holds_state = {
+	OR = {
+		JAP_side_holds_state = yes
+		CONTROLLER = {
+			is_in_faction_with = JAP
+		}
+	}
+}
+
 JAP_is_chinese_coast_state = {
 	OR = {
 		state = 591
@@ -116,12 +125,25 @@ JAP_can_move_factories_from_state = {
 	}
 }
 
+JAP_state_is_worth_a_raid = {
+	OR = {
+		arms_factory > 0
+		industrial_complex > 0
+		check_variable = { resource@steel > 3 }
+		check_variable = { resource@aluminium > 3 }
+		check_variable = { resource@tungsten > 3 }
+		check_variable = { resource@chromium > 3 }
+		check_variable = { resource@oil > 3 }
+	}
+}
+
 JAP_can_raid_state = {
 	OR = {
 		JAP_is_middle_china_state = yes
 		JAP_is_inland_china_state = yes
 	}
-	JAP_side_holds_state = no
+	JAP_or_ally_holds_state = no
+	JAP_state_is_worth_a_raid = yes
 	NOT = {
 		has_state_flag = JAP_recently_raided_flag
 	}
@@ -205,7 +227,7 @@ CHI_can_counter_attack_state = {
 		JAP_is_middle_china_state = yes
 		JAP_is_inland_china_state = yes
 	}
-	JAP_side_holds_state = yes
+	JAP_or_ally_holds_state = yes
 	NOT = {
 		has_state_flag = CHI_recently_retaken_flag
 	}
