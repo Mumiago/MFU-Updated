@@ -627,13 +627,18 @@ generic_battle_line_ship_organization = {
 	}
 
 	tree_header_text = {
-		text = mio_header_systems
+		text = mfu_naval_header_protection
 		x = 1
 	}
 
 	tree_header_text = {
-		text = mio_header_weapons
-		x = 5
+		text = mfu_naval_header_gunnery
+		x = 4
+	}
+
+	tree_header_text = {
+		text = mfu_naval_header_cruisers
+		x = 7
 	}
 
 	initial_trait = {
@@ -650,169 +655,95 @@ generic_battle_line_ship_organization = {
 		}
 	}
 
+	# Share a single protection choice across heavy hulls and cruisers.
+	trait = {
+		token = generic_mio_trait_advanced_hydrodynamic_design
+		name = mfu_naval_advanced_hydrodynamic_design
+		icon = GFX_generic_mio_department_icon_ship_capital_ship_engine
+		position = { x=0 y=1 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship mio_cat_eq_all_cruiser }
+
+		equipment_bonus = {
+			naval_speed = 0.025
+			naval_range = 0.05
+		}
+	}
+
 	trait = {
 		token = generic_mio_trait_external_armor_belt
-		name = generic_mio_trait_external_armor_belt
-		icon = GFX_generic_mio_trait_icon_armor_value
-
-		position = { x=0 y=0 }
-
-		mutually_exclusive = { generic_mio_trait_internal_armor_belt }
+		name = mfu_naval_external_armor_belt
+		icon = GFX_generic_mio_trait_icon_naval_speed
+		position = { x=0 y=2 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship mio_cat_eq_all_cruiser }
+		all_parents = { generic_mio_trait_advanced_hydrodynamic_design }
+		mutually_exclusive = { generic_mio_trait_internal_armor_belt mfu_naval_compartmentation }
 
 		equipment_bonus = {
 			armor_value = 0.05
+			naval_speed = 0.05
+		}
+		on_complete = {
+			custom_effect_tooltip = mfu_naval_external_heavy_discount_tt
+			hidden_effect = {
+				FROM = { set_country_flag = mfu_naval_has_external }
+				mfu_naval_apply_external_discount = yes
+			}
+		}
+	}
+
+	# Automatically included in External. Cruisers get the speed and armor only.
+	trait = {
+		token = mfu_naval_external_heavy_discount
+		name = mfu_naval_external_heavy_discount
+		icon = GFX_generic_mio_trait_icon_naval_speed
+		position = { x=2 y=0 }
+		visible = { always = no }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		equipment_bonus = {
+			build_cost_ic = -0.03
 		}
 	}
 
 	trait = {
 		token = generic_mio_trait_internal_armor_belt
-		name = generic_mio_trait_internal_armor_belt
+		name = mfu_naval_internal_armor_belt
 		icon = GFX_generic_mio_department_icon_ship_capital_ship_armor
-
-		position = { x=2 y=0 }
-		relative_position_id = generic_mio_trait_external_armor_belt
-
-		mutually_exclusive = { generic_mio_trait_external_armor_belt }
+		position = { x=1 y=2 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship mio_cat_eq_all_cruiser }
+		all_parents = { generic_mio_trait_advanced_hydrodynamic_design }
+		mutually_exclusive = { generic_mio_trait_external_armor_belt mfu_naval_compartmentation }
 
 		equipment_bonus = {
-			armor_value = 0.15
-			build_cost_ic = 0.05
+			armor_value = 0.125
+			max_strength = 0.08
+			build_cost_ic = 0.04
 			fuel_consumption = 0.05
 		}
 	}
 
 	trait = {
-		token = generic_mio_trait_hardened_critical_components
-		name = generic_mio_trait_hardened_critical_components
+		token = mfu_naval_compartmentation
+		name = mfu_naval_compartmentation
 		icon = GFX_generic_mio_trait_icon_naval_torpedo_damage_reduction_factor
-
-		position = { x=1 y=2 }
-		relative_position_id = generic_mio_trait_external_armor_belt
-
-		any_parent = { generic_mio_trait_internal_armor_belt generic_mio_trait_external_armor_belt }
-
-		equipment_bonus = {
-			naval_torpedo_enemy_critical_chance_factor = -0.05
-		}
-	}
-
-	trait = {
-		token = generic_mio_trait_advanced_hydrodynamic_design
-		name = generic_mio_trait_advanced_hydrodynamic_design
-		icon = GFX_generic_mio_trait_icon_maximum_speed
-
-		position = { x=-1 y=2 }
-		relative_position_id = generic_mio_trait_hardened_critical_components
-
-		any_parent = { generic_mio_trait_hardened_critical_components }
-
-		mutually_exclusive = { generic_mio_trait_advanced_armor_design }
-
-		equipment_bonus = {
-			naval_speed = 0.05
-		}
-	}
-
-	trait = {
-		token = generic_mio_trait_advanced_armor_design
-		name = generic_mio_trait_advanced_armor_design
-		icon = GFX_generic_mio_trait_icon_armor_value
-
-		position = { x=1 y=2 }
-		relative_position_id = generic_mio_trait_hardened_critical_components
-
-		any_parent = { generic_mio_trait_hardened_critical_components }
-
-		mutually_exclusive = { generic_mio_trait_advanced_hydrodynamic_design }
+		position = { x=2 y=2 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship mio_cat_eq_all_cruiser }
+		all_parents = { generic_mio_trait_advanced_hydrodynamic_design }
+		mutually_exclusive = { generic_mio_trait_external_armor_belt generic_mio_trait_internal_armor_belt }
 
 		equipment_bonus = {
 			armor_value = 0.05
+			max_strength = 0.05
+			naval_torpedo_damage_reduction_factor = 0.08
 		}
 	}
 
-	trait = {
-		token = generic_mio_trait_anti_air_layout
-		name = generic_mio_trait_anti_air_layout
-		icon = GFX_generic_mio_trait_icon_anti_air_attack
-
-		position = { x=4 y=0 }
-		relative_position_id = generic_mio_trait_external_armor_belt
-
-		equipment_bonus = {
-			anti_air_attack = 0.05
-		}
-	}
-
-	trait = {
-		token = generic_mio_trait_secondary_battery_layout
-		name = generic_mio_trait_secondary_battery_layout
-		icon = GFX_generic_mio_trait_icon_lg_attack
-
-		position = { x=2 y=0 }
-		relative_position_id = generic_mio_trait_anti_air_layout
-
-		equipment_bonus = {
-			lg_attack = 0.05
-		}
-	}
-
-	trait = {
-		token = generic_mio_trait_gyro_stabilized_mounts
-		name = generic_mio_trait_gyro_stabilized_mounts
-		icon = GFX_generic_mio_department_icon_ship_capital_ship_offense
-
-		position = { x=1 y=1 }
-		relative_position_id = generic_mio_trait_anti_air_layout
-
-		all_parents = { generic_mio_trait_anti_air_layout generic_mio_trait_secondary_battery_layout }
-
-		equipment_bonus = {
-			anti_air_attack = 0.05
-			lg_attack = 0.05
-		}
-	}
-
-	trait = {
-		token = generic_mio_trait_secondary_fire_director_control
-		name = generic_mio_trait_secondary_fire_director_control
-		icon = GFX_generic_mio_department_icon_ship_capital_ship_offense
-
-		position = { x=0 y=1 }
-		relative_position_id = generic_mio_trait_gyro_stabilized_mounts
-
-		any_parent = { generic_mio_trait_gyro_stabilized_mounts }
-
-		equipment_bonus = {
-			anti_air_attack = 0.05
-			lg_attack = 0.05
-		}
-	}
-
-	trait = {
-		token = generic_mio_trait_combat_information_center
-		name = generic_mio_trait_combat_information_center
-		icon = GFX_generic_mio_trait_icon_max_strength
-
-		position = { x=0 y=2 }
-		relative_position_id = generic_mio_trait_secondary_fire_director_control
-
-		all_parents = { generic_mio_trait_hardened_critical_components generic_mio_trait_secondary_fire_director_control }
-		any_parent =  { generic_mio_trait_super_heavy_shells generic_mio_trait_semi_armor_piercing_shells generic_mio_trait_high_velocity_guns }
-
-		equipment_bonus = {
-			max_strength = 0.1
-		}
-	}
-
+	# All three ammunition choices rejoin at the combat information center.
 	trait = {
 		token = generic_mio_trait_primary_battery_layout
-		name = generic_mio_trait_primary_battery_layout
-		icon = GFX_generic_mio_trait_icon_hg_attack
-
-		position = { x=2 y=0 }
-		relative_position_id = generic_mio_trait_secondary_battery_layout
-
-		limit_to_equipment_type = { capital_ship }
+		name = mfu_naval_primary_battery_layout
+		icon = GFX_generic_mio_department_icon_ship_capital_ship_weapons
+		position = { x=4 y=0 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
 
 		equipment_bonus = {
 			hg_attack = 0.05
@@ -821,36 +752,39 @@ generic_battle_line_ship_organization = {
 
 	trait = {
 		token = generic_mio_trait_super_heavy_shells
-		name = generic_mio_trait_super_heavy_shells
+		name = mfu_naval_super_heavy_shells
 		icon = GFX_generic_mio_trait_icon_hg_attack
-
-		position = { x=-1 y=2 }
-		relative_position_id = generic_mio_trait_primary_battery_layout
-
-		any_parent = { generic_mio_trait_primary_battery_layout }
-
-		mutually_exclusive = { generic_mio_trait_semi_armor_piercing_shells generic_mio_trait_high_velocity_guns }
+		position = { x=2 y=1 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		all_parents = { generic_mio_trait_primary_battery_layout }
+		mutually_exclusive = { generic_mio_trait_high_velocity_guns generic_mio_trait_semi_armor_piercing_shells }
 
 		equipment_bonus = {
-			hg_attack = 0.05
-			hg_armor_piercing = 0.05
+			hg_attack = 0.07
+		}
+	}
+
+	trait = {
+		token = generic_mio_trait_high_velocity_guns
+		name = mfu_naval_high_velocity_guns
+		icon = GFX_generic_mio_trait_icon_ap_attack
+		position = { x=4 y=1 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		all_parents = { generic_mio_trait_primary_battery_layout }
+		mutually_exclusive = { generic_mio_trait_super_heavy_shells generic_mio_trait_semi_armor_piercing_shells }
+
+		equipment_bonus = {
+			hg_armor_piercing = 0.1
 		}
 	}
 
 	trait = {
 		token = generic_mio_trait_semi_armor_piercing_shells
-		name = generic_mio_trait_semi_armor_piercing_shells
+		name = mfu_naval_semi_armor_piercing_shells
 		icon = GFX_generic_mio_trait_icon_lg_attack
-
-		position = { x=1 y=0 }
-		relative_position_id = generic_mio_trait_super_heavy_shells
-
-		any_parent = { generic_mio_trait_primary_battery_layout }
-
-		limit_to_equipment_type = {
-			mio_cat_eq_all_battleship
-		}
-
+		position = { x=6 y=1 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		all_parents = { generic_mio_trait_primary_battery_layout }
 		mutually_exclusive = { generic_mio_trait_super_heavy_shells generic_mio_trait_high_velocity_guns }
 
 		equipment_bonus = {
@@ -860,21 +794,115 @@ generic_battle_line_ship_organization = {
 	}
 
 	trait = {
-		token = generic_mio_trait_high_velocity_guns
-		name = generic_mio_trait_high_velocity_guns
-		icon = GFX_generic_mio_trait_icon_ap_attack
+		token = generic_mio_trait_combat_information_center
+		name = mfu_naval_combat_information_center
+		icon = GFX_generic_mio_department_icon_ship_capital_ship_utility
+		position = { x=4 y=2 }
+		special_trait_background = yes
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		any_parent = { generic_mio_trait_super_heavy_shells generic_mio_trait_high_velocity_guns generic_mio_trait_semi_armor_piercing_shells }
 
-		position = { x=2 y=0 }
-		relative_position_id = generic_mio_trait_super_heavy_shells
+		equipment_bonus = {
+			reliability = 0.05
+		}
+	}
 
-		any_parent = { generic_mio_trait_primary_battery_layout }
+	trait = {
+		token = generic_mio_trait_anti_air_layout
+		name = mfu_naval_anti_air_layout
+		icon = GFX_generic_mio_trait_icon_anti_air_attack
+		position = { x=3 y=3 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		all_parents = { generic_mio_trait_combat_information_center }
+		mutually_exclusive = { generic_mio_trait_hardened_critical_components generic_mio_trait_secondary_fire_director_control }
 
-		mutually_exclusive = { generic_mio_trait_super_heavy_shells generic_mio_trait_semi_armor_piercing_shells }
+		equipment_bonus = {
+			anti_air_attack = 0.15
+		}
+	}
+
+	trait = {
+		token = generic_mio_trait_hardened_critical_components
+		name = mfu_naval_hardened_critical_components
+		icon = GFX_generic_mio_trait_icon_reliability
+		position = { x=4 y=3 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		all_parents = { generic_mio_trait_combat_information_center }
+		mutually_exclusive = { generic_mio_trait_anti_air_layout generic_mio_trait_secondary_fire_director_control }
+
+		equipment_bonus = {
+			reliability = 0.10
+			naval_torpedo_enemy_critical_chance_factor = -0.15
+		}
+	}
+
+	trait = {
+		token = generic_mio_trait_secondary_fire_director_control
+		name = mfu_naval_secondary_fire_director_control
+		icon = GFX_generic_mio_department_icon_ship_capital_ship_offense
+		position = { x=5 y=3 }
+		limit_to_equipment_type = { mio_cat_eq_all_battleship }
+		all_parents = { generic_mio_trait_combat_information_center }
+		mutually_exclusive = { generic_mio_trait_anti_air_layout generic_mio_trait_hardened_critical_components }
+
+		equipment_bonus = {
+			lg_attack = 0.1
+		}
+	}
+
+	# Cruiser-only equipment bonuses. Neither shell choice affects battleship secondaries.
+	trait = {
+		token = generic_mio_trait_secondary_battery_layout
+		name = mfu_naval_secondary_battery_layout
+		icon = GFX_generic_mio_department_icon_ship_screen_ship_weapons
+		position = { x=8 y=1 }
+		limit_to_equipment_type = { mio_cat_eq_all_cruiser }
+
+		equipment_bonus = {
+			lg_attack = 0.05
+		}
+	}
+
+	trait = {
+		token = generic_mio_trait_gyro_stabilized_mounts
+		name = mfu_naval_gyro_stabilized_mounts
+		icon = GFX_generic_mio_department_icon_ship_screen_ship_offense
+		position = { x=6 y=2 }
+		limit_to_equipment_type = { mio_cat_eq_all_cruiser }
+		all_parents = { generic_mio_trait_secondary_battery_layout }
+		mutually_exclusive = { mfu_mio_trait_cruiser_piercing }
+
+		equipment_bonus = {
+			lg_attack = 0.1
+		}
+	}
+
+	trait = {
+		token = mfu_mio_trait_cruiser_piercing
+		name = mfu_mio_trait_cruiser_piercing
+		icon = GFX_generic_mio_department_icon_ship_capital_screen_weapons
+		position = { x=8 y=2 }
+		limit_to_equipment_type = { mio_cat_eq_all_cruiser }
+		all_parents = { generic_mio_trait_secondary_battery_layout }
+		mutually_exclusive = { generic_mio_trait_gyro_stabilized_mounts }
 
 		equipment_bonus = {
 			lg_armor_piercing = 0.1
-			hg_armor_piercing = 0.1
-			build_cost_ic = 0.05
+		}
+	}
+
+	trait = {
+		token = generic_mio_trait_advanced_armor_design
+		name = mfu_naval_advanced_armor_design
+		icon = GFX_generic_mio_department_icon_ship_screen_ship_armor
+		position = { x=7 y=3 }
+		special_trait_background = yes
+		limit_to_equipment_type = { mio_cat_eq_all_cruiser }
+		any_parent = { generic_mio_trait_gyro_stabilized_mounts mfu_mio_trait_cruiser_piercing }
+
+		equipment_bonus = {
+			armor_value = 0.075
+			max_strength = 0.05
 		}
 	}
 }

@@ -1,0 +1,47 @@
+on_actions = {
+	# Avoid paying funds inside a size callback. Count banked levels independently.
+	on_mio_size_increased = {
+		effect = {
+			if = {
+				limit = { has_mio_flag = mfu_naval_external_active }
+				if = {
+					limit = { has_mio_flag = mfu_naval_external_due }
+					modify_mio_flag = { flag = mfu_naval_external_due value = 1 }
+				}
+				else = { set_mio_flag = { flag = mfu_naval_external_due value = 1 } }
+			}
+		}
+	}
+
+	on_daily = {
+		effect = {
+			# One-time migration for yards that already bought External in a save.
+			if = {
+				limit = { NOT = { has_country_flag = mfu_naval_checked_external } }
+				set_country_flag = mfu_naval_checked_external
+				every_military_industrial_organization = {
+					include_invisible = yes
+					limit = {
+						has_mio_trait = mfu_naval_external_heavy_discount
+						is_mio_trait_completed = generic_mio_trait_external_armor_belt
+					}
+					PREV = { set_country_flag = mfu_naval_has_external }
+					mfu_naval_apply_external_discount = yes
+				}
+			}
+			if = {
+				limit = { has_country_flag = mfu_naval_has_external }
+				every_military_industrial_organization = {
+					include_invisible = yes
+					limit = { has_mio_flag = mfu_naval_external_due }
+					if = {
+						limit = { has_mio_flag = { flag = mfu_naval_external_due value > 1 } }
+						modify_mio_flag = { flag = mfu_naval_external_due value = -1 }
+					}
+					else = { clr_mio_flag = mfu_naval_external_due }
+					mfu_naval_credit_external_step = yes
+				}
+			}
+		}
+	}
+}

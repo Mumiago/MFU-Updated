@@ -1,0 +1,23 @@
+# MIO scope. A trait has one equipment filter, so the heavy-hull discount
+# is linked to External automatically and never costs a selectable point.
+mfu_naval_apply_external_discount = {
+	if = {
+		limit = {
+			has_mio_trait = mfu_naval_external_heavy_discount
+			NOT = { is_mio_trait_completed = mfu_naval_external_heavy_discount }
+		}
+		complete_mio_trait = { trait = mfu_naval_external_heavy_discount show_modifiers = no }
+		# Begin tracking only after the scripted size change.
+		set_mio_flag = mfu_naval_external_active
+		mfu_naval_credit_external_step = yes
+	}
+}
+
+# The automatic trait raises size by one. MFU charges 800 additional
+# funds per size (linear progression). Offset that difference once per step.
+mfu_naval_credit_external_step = {
+	set_temp_variable = { mfu_naval_step_factor = 1 }
+	add_to_temp_variable = { mfu_naval_step_factor = modifier@military_industrial_organization_size_up_requirement }
+	multiply_temp_variable = { mfu_naval_step_factor = 800 }
+	add_mio_funds = var:mfu_naval_step_factor
+}
