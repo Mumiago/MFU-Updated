@@ -4962,10 +4962,10 @@ NDoctrines = {
         THEATER_COMMANDER_UNITS_MASTERY_GAIN_FACTOR_PER_SKILL = 0.01,  -- Unit in a theater commander's theater will contribute this fraction of their mastery gain to the theater commander's country, for each skill point they have in attack + defense
 	NAVAL_MISSION_MASTERY_GAIN_FACTORS = {  -- Mastery gain from naval missions is reduced, just like training
 		0.0, -- HOLD
-		0.0, -- PATROL
-		0.0, -- STRIKE FORCE
-		0.0, -- CONVOY RAIDING
-		0.0, -- CONVOY ESCORT
+		0.08, -- PATROL
+		0.02, -- STRIKE FORCE
+		0.06, -- CONVOY RAIDING
+		0.08, -- CONVOY ESCORT
 		0.0, -- MINES PLANTING
 		0.0, -- MINES SWEEPING
 		0.0, -- TRAIN # NOT USED - handled by TRAINING_MASTERY_GAIN_FACTOR
