@@ -1013,15 +1013,15 @@ focus_tree = {
 			USA_update_ui_effect = yes
 			add_days_mission_timeout = {
 				mission = USA_fair_labour_standard_act_mission
-				days = -125
+				days = -185
 			}
 			add_days_mission_timeout = {
 				mission = USA_federal_housing_act_mission
-				days = -150
+				days = -210
 			}
 			add_days_mission_timeout = {
 				mission = USA_social_security_act_mission
-				days = -150
+				days = -210
 			}
 			
 			custom_effect_tooltip = USA_spacer_tooltip_tt
@@ -1052,6 +1052,8 @@ focus_tree = {
 			}
 			USA_great_depression_level_set_idea = yes
 			custom_effect_tooltip = USA_spacer_tooltip_tt 
+			custom_effect_tooltip = USA_labor_talks_later_tt
+			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_upgrade_economic_law
 			USA_display_depression_idea_effect = yes 
 		}
@@ -1139,6 +1141,8 @@ focus_tree = {
 			
 			USA_great_depression_level_set_idea = yes
 			custom_effect_tooltip = USA_spacer_tooltip_tt 
+			custom_effect_tooltip = USA_little_steel_later_tt
+			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_upgrade_economic_law
 			USA_display_depression_idea_effect = yes 
 
@@ -1190,7 +1194,7 @@ focus_tree = {
 			custom_effect_tooltip = USA_little_steel_modify_tt
 			custom_effect_tooltip = USA_money_talks_monthly_consumer_goods_tt
 			add_to_variable = { USA_local_resources_factor_var2 = 0.06 }
-			add_to_variable = { USA_consumer_goods_factor_var2 = -0.06 }
+			add_to_variable = { USA_consumer_goods_factor_var2 = -0.03 }
 			add_to_variable = { USA_production_efficiency_base_var2 = -0.03 }
 			add_to_variable = { USA_production_factory_max_efficiency_factor_var2 = 0.08 }	
 			custom_effect_tooltip = USA_spacer_tooltip_tt
@@ -1204,6 +1208,8 @@ focus_tree = {
 			}
 			USA_great_depression_level_set_idea = yes
 			custom_effect_tooltip = USA_spacer_tooltip_tt 
+			custom_effect_tooltip = USA_money_talks_later_tt
+			custom_effect_tooltip = USA_spacer_tooltip_tt
 			custom_effect_tooltip = USA_upgrade_economic_law
 			USA_display_depression_idea_effect = yes 
 
@@ -2171,7 +2177,13 @@ focus_tree = {
 		cost = 2.9
 		prerequisite = { focus = USA_keynesian_militarism }
 		available = {
-			USA_mediation_board_is_formed = yes
+			if = {
+				limit = { MFU_is_normal_china_war = yes }
+				USA_council_is_formed = yes
+			}
+			else = {
+				USA_mediation_board_is_formed = yes
+			}
 		}
 		completion_reward = {
 			
@@ -2330,7 +2342,13 @@ focus_tree = {
 		cost = 2.9
 		prerequisite = { focus = USA_the_arsenal_of_democracy }
 		available = {
-			USA_mediation_board_is_formed = yes
+			if = {
+				limit = { MFU_is_normal_china_war = yes }
+				USA_council_is_formed = yes
+			}
+			else = {
+				USA_mediation_board_is_formed = yes
+			}
 		}
 		completion_reward = {
 			
@@ -2504,13 +2522,12 @@ focus_tree = {
 		y = 3
 		icon = GFX_USA_day_to_live_in_infamy
 		cost = 1
-		prerequisite = { focus = USA_henderson_war_production focus = USA_transfer_power_to_OPM }
 		prerequisite = { focus = USA_supply_priorities_and_allocations_board }
 		available = {
 			if = {
 				limit = { MFU_is_normal_china_war = yes }
 				OR = {
-					date > 1941.12.7
+					date > 1941.12.9
 					has_war = yes
 				}
 			}
@@ -2518,6 +2535,10 @@ focus_tree = {
 				OR = {
 					date > 1941.6.1
 					has_war = yes
+				}
+				OR = {
+					has_completed_focus = USA_henderson_war_production
+					has_completed_focus = USA_transfer_power_to_OPM
 				}
 			}
 		}
@@ -4606,6 +4627,10 @@ focus_tree = {
 				}
 				date > 1940.1.1
 			}
+			else_if = {
+				limit = { MFU_is_normal_china_war = yes }
+				date > 1940.10.12
+			}
 			else = {
 				OR = {
 					custom_trigger_tooltip = {
@@ -4732,6 +4757,16 @@ focus_tree = {
 						complete_national_focus = JAP_umi_yukaba
 					}
 				}	
+			}
+			else_if = {
+				limit = { MFU_is_normal_china_war = yes }
+				custom_effect_tooltip = USA_embargo_japan_war_tt
+				JAP = {
+					add_ideas = USA_embargo4
+					hidden_effect = {
+						set_country_flag = JAP_embargoed_by_usa_flag
+					}
+				}
 			}
 			else = {
 				JAP = {

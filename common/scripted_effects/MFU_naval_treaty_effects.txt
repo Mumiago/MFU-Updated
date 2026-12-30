@@ -1,0 +1,319 @@
+NT_start = {
+	USA = {
+		if = {
+			limit = { has_idea = MTG_naval_treaty_adherent }
+			remove_ideas = MTG_naval_treaty_adherent
+		}
+		add_ideas = NT_full_limits
+		set_country_flag = NT_bound_flag
+	}
+	FRA = {
+		if = {
+			limit = { has_idea = MTG_naval_treaty_adherent }
+			remove_ideas = MTG_naval_treaty_adherent
+		}
+		add_ideas = NT_full_limits
+		set_country_flag = NT_bound_flag
+	}
+	JAP = {
+		if = {
+			limit = { has_idea = MTG_naval_treaty_adherent }
+			remove_ideas = MTG_naval_treaty_adherent
+		}
+		add_ideas = NT_full_limits
+		set_country_flag = NT_bound_flag
+	}
+	ENG = {
+		set_variable = { ENG_production_cost_max_ship_hull_cruiser_var = 0 }
+		set_variable = { ENG_production_cost_max_ship_hull_heavy_var = 0 }
+		set_variable = { ENG_production_cost_max_ship_hull_carrier_var = 0 }
+		set_variable = { ENG_production_speed_dockyard_factor2_var = 0 }
+		add_ideas = NT_full_limits_europe
+		set_country_flag = NT_bound_flag
+	}
+	ITA = {
+		set_variable = { ITA_production_cost_max_ship_hull_cruiser_var = 0 }
+		set_variable = { ITA_production_cost_max_ship_hull_heavy_var = 0 }
+		set_variable = { ITA_production_cost_max_ship_hull_carrier_var = 0 }
+		set_variable = { ITA_production_speed_dockyard_factor2_var = 0 }
+		add_ideas = NT_full_limits_europe
+		set_country_flag = NT_bound_flag
+	}
+	GER = {
+		add_ideas = NT_full_limits_germany
+		set_country_flag = NT_bound_flag
+	}
+}
+
+NT_end_secret = {
+	if = {
+		limit = { has_idea = NT_secret_yards_pacific }
+		remove_ideas = NT_secret_yards_pacific
+	}
+	if = {
+		limit = { has_idea = NT_secret_yards_europe }
+		remove_ideas = NT_secret_yards_europe
+	}
+	clr_country_flag = NT_secret_flag
+}
+
+NT_set_free = {
+	if = {
+		limit = { has_idea = NT_full_limits }
+		remove_ideas = NT_full_limits
+	}
+	if = {
+		limit = { has_idea = NT_full_limits_europe }
+		remove_ideas = NT_full_limits_europe
+	}
+	if = {
+		limit = { has_idea = NT_full_limits_germany }
+		remove_ideas = NT_full_limits_germany
+	}
+	if = {
+		limit = { has_idea = NT_higher_limits }
+		remove_ideas = NT_higher_limits
+	}
+	NT_end_secret = yes
+	clr_country_flag = NT_bound_flag
+	clr_country_flag = NT_lied_flag
+	clr_country_flag = NT_release_flag
+}
+
+NT_raise_limits = {
+	if = {
+		limit = {
+			has_country_flag = NT_bound_flag
+			NT_has_full_limits = yes
+		}
+		if = {
+			limit = { has_idea = NT_full_limits }
+			remove_ideas = NT_full_limits
+		}
+		if = {
+			limit = { has_idea = NT_full_limits_europe }
+			remove_ideas = NT_full_limits_europe
+		}
+		if = {
+			limit = { has_idea = NT_full_limits_germany }
+			remove_ideas = NT_full_limits_germany
+		}
+		add_ideas = NT_higher_limits
+	}
+}
+
+NT_start_release = {
+	NT_raise_limits = yes
+	if = {
+		limit = {
+			has_country_flag = NT_bound_flag
+			NOT = { has_country_flag = NT_release_flag }
+		}
+		set_country_flag = NT_release_flag
+	}
+}
+
+NT_rival_left = {
+	if = {
+		limit = { has_country_flag = NT_bound_flag }
+		NT_start_release = yes
+		country_event = { id = mfu_treaty.4 }
+	}
+}
+
+NT_rival_refused = {
+	if = {
+		limit = { has_country_flag = NT_bound_flag }
+		NT_raise_limits = yes
+		country_event = { id = mfu_treaty.3 }
+	}
+}
+
+NT_rivals_raise_limits = {
+	if = {
+		limit = { tag = JAP }
+		USA = { NT_rival_refused = yes }
+	}
+	if = {
+		limit = { tag = ITA }
+		ENG = { NT_rival_refused = yes }
+		FRA = { NT_rival_refused = yes }
+	}
+	if = {
+		limit = { tag = GER }
+		ENG = { NT_rival_refused = yes }
+	}
+}
+
+NT_rivals_start_release = {
+	if = {
+		limit = { tag = JAP }
+		USA = { NT_rival_left = yes }
+	}
+	if = {
+		limit = { tag = ITA }
+		ENG = { NT_rival_left = yes }
+		FRA = { NT_rival_left = yes }
+	}
+	if = {
+		limit = { tag = GER }
+		ENG = { NT_rival_left = yes }
+	}
+}
+
+NT_rivals_set_free = {
+	if = {
+		limit = { tag = JAP }
+		USA = { NT_end_for_country = yes }
+	}
+	if = {
+		limit = { tag = ITA }
+		ENG = { NT_end_for_country = yes }
+		FRA = { NT_end_for_country = yes }
+	}
+	if = {
+		limit = { tag = GER }
+		ENG = { NT_end_for_country = yes }
+	}
+}
+
+NT_count_big_ships = {
+	set_variable = { NT_big_ships = num_ships_with_type@carrier }
+	add_to_variable = { NT_big_ships = num_ships_with_type@battleship }
+	add_to_variable = { NT_big_ships = num_ships_with_type@battle_cruiser }
+}
+
+NT_update_chance = {
+	NT_count_big_ships = yes
+	set_variable = { NT_new_big_ships = NT_big_ships }
+	subtract_from_variable = { NT_new_big_ships = NT_big_ships_at_start }
+	clamp_variable = { var = NT_new_big_ships min = 0 max = 15 }
+	set_variable = { NT_chance = NT_new_big_ships }
+	multiply_variable = { NT_chance = 3 }
+	add_to_variable = { NT_chance = 5 }
+	set_variable = { NT_no_chance = 100 }
+	subtract_from_variable = { NT_no_chance = NT_chance }
+}
+
+NT_build_in_secret_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = NT_counted_flag }
+		}
+		set_country_flag = NT_counted_flag
+		NT_count_big_ships = yes
+		set_variable = { NT_big_ships_at_start = NT_big_ships }
+	}
+	if = {
+		limit = { tag = JAP }
+		add_ideas = NT_secret_yards_pacific
+	}
+	else = {
+		add_ideas = NT_secret_yards_europe
+	}
+	set_country_flag = NT_secret_flag
+	NT_update_chance = yes
+}
+
+NT_monthly_check = {
+	if = {
+		limit = { has_country_flag = NT_secret_flag }
+		NT_update_chance = yes
+		random_list = {
+			NT_chance = { NT_get_caught = yes }
+			NT_no_chance = { }
+		}
+	}
+}
+
+NT_get_caught = {
+	if = {
+		limit = { has_country_flag = NT_lied_flag }
+		add_stability = -0.1
+		country_event = { id = mfu_treaty.7 }
+	}
+	else = {
+		country_event = { id = mfu_treaty.6 }
+	}
+	NT_rivals_set_free = yes
+	NT_set_free = yes
+	NT_allies_follow = yes
+	add_timed_idea = { idea = NT_exposed days = 120 }
+	every_other_country = {
+		limit = {
+			OR = {
+				tag = USA
+				tag = ENG
+				tag = FRA
+				tag = JAP
+				tag = ITA
+				tag = GER
+			}
+		}
+		country_event = { id = mfu_treaty.5 }
+	}
+}
+
+NT_end_for_country = {
+	if = {
+		limit = { has_country_flag = NT_bound_flag }
+		NT_set_free = yes
+		country_event = { id = mfu_treaty.8 }
+	}
+}
+
+NT_allies_follow = {
+	if = {
+		limit = { NT_axis_is_out = yes }
+		USA = { NT_end_for_country = yes }
+		ENG = { NT_end_for_country = yes }
+		FRA = { NT_end_for_country = yes }
+	}
+}
+
+NT_end_europe = {
+	ENG = { NT_end_for_country = yes }
+	FRA = { NT_end_for_country = yes }
+	ITA = { NT_end_for_country = yes }
+	GER = { NT_end_for_country = yes }
+}
+
+NT_end_release_time = {
+	if = {
+		limit = {
+			has_country_flag = {
+				flag = NT_release_flag
+				days > 179
+			}
+		}
+		NT_end_for_country = yes
+	}
+}
+
+NT_weekly_check = {
+	USA = { NT_end_release_time = yes }
+	ENG = { NT_end_release_time = yes }
+	FRA = { NT_end_release_time = yes }
+	if = {
+		limit = {
+			OR = {
+				date > 1940.7.18
+				USA = { has_war_with = JAP }
+			}
+		}
+		USA = { NT_end_for_country = yes }
+		JAP = { NT_end_for_country = yes }
+	}
+	if = {
+		limit = {
+			OR = {
+				GER = { has_war_with = ENG }
+				GER = { has_war_with = FRA }
+				ITA = { has_war_with = ENG }
+				ITA = { has_war_with = FRA }
+			}
+		}
+		NT_end_europe = yes
+	}
+	NT_allies_follow = yes
+}
