@@ -385,6 +385,19 @@ def check_tree(tree, country):
     print(country, len(tree), "reachable traits, 27 heavy-hull combinations and six cruiser protection routes")
 
 
+def check_battleship_classification(root, model):
+    """A legal armor slot alone does not make the design a battleship."""
+    path = root / "common/units/battleship.txt"
+    assert path.is_file(), "The base game's battleship definition omits Armor IV"
+    bb = clauses(path)["sub_units"]["battleship"]
+    assert bb["active"] == "yes" and bb["need_equipment"] == {"ship_hull_heavy": 1}
+    belts = {name for name in model.modules if name.startswith("ship_armor_bb_")}
+    belts.add("ship_armor_shbb")
+    accepted = bb["need_equipment_modules"]["any"]
+    assert accepted == dict.fromkeys(belts, 1), ("Battleship armor requirements", belts, accepted)
+    print("Verified battleship classification for all BB and SHBB belts")
+
+
 def check_balance(model, fleets, mio_results):
     """Check the Armor IV rush and the intended gun choices on current files."""
     armor_id = "advanced_heavy_armor_scheme"
@@ -463,6 +476,7 @@ def run():
             print(i, name, round(base, 3), *(round(p, 1) for p in deltas))
             mio_results.append([country, i, name, round(base, 5), *(round(p, 3) for p in deltas)])
     if args.check:
+        check_battleship_classification(root, current)
         check_balance(current, fleets, mio_results)
     if args.early:
         with args.early.open("w", newline="", encoding="utf-8-sig") as file:
